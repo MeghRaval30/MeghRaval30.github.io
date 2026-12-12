@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Megh Raval</title>
+<meta name="claude:search" content="Personal portfolio of a mechanical engineering student, laid out like a set of engineering drawing sheets with title blocks. Pages for projects, research, publications and about; the home page runs a live compliant-mechanism simulator with banded strain colours, and project pages include a CoreXY machine animation and a spectrum-analysis demo. Flat, square-edged 2010s design with page wipes and hover effects.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Drawing-set idea: paper sheets, ink rules, title blocks; one international-orange accent; a dark CAD viewport as the picture. Flat colour only, square corners. */
+:root{color-scheme:light dark;--bg:light-dark(#eeebe4,#121214);--ink:light-dark(#111113,#ecebe6);--mute:light-dark(#615f5a,#9c9a94);--rule:light-dark(#111113,#4a4946);--soft:light-dark(#e3dfd6,#1b1b1e);--or:#ff4f00;--vp:#17181b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;border-radius:0!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Archivo",Helvetica,Arial,sans-serif;font-variation-settings:"wdth" 100;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}button{font:inherit;color:inherit}
+.w{max-width:1320px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.big{font-weight:900;font-variation-settings:"wdth" 62;line-height:.84;letter-spacing:-.015em;margin:0}
+h2{font-size:clamp(40px,6vw,88px);font-weight:880;font-variation-settings:"wdth" 66;line-height:.9;letter-spacing:-.01em;margin:0}
+[data-page][hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:2px solid var(--ink)}
+.top .w{display:flex;align-items:stretch;justify-content:space-between;height:62px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo b{display:grid;place-items:center;width:38px;height:38px;background:var(--ink);color:var(--bg);font-weight:900;font-variation-settings:"wdth" 62;font-size:19px;transition:background .2s,color .2s}
+.logo:hover b{background:var(--or);color:#111}
+.logo span{font-weight:800;font-variation-settings:"wdth" 78;font-size:21px;line-height:1}
+.logo small{display:block;font-weight:400;font-size:13px;color:var(--mute);font-variation-settings:"wdth" 100;margin-top:3px}
+.nav{display:flex;align-items:stretch}
+.nav a{position:relative;display:flex;align-items:center;padding:0 16px;text-decoration:none;font-weight:650;font-size:16px;overflow:hidden;border-left:2px solid var(--ink)}
+.nav a .r{display:grid;overflow:hidden}
+.nav a .r i{font-style:normal;grid-area:1/1;transition:transform .32s cubic-bezier(.7,0,.2,1)}
+.nav a .r i+i{transform:translateY(110%);color:var(--or)}
+.nav a:hover .r i:first-child{transform:translateY(-110%)}.nav a:hover .r i+i{transform:translateY(0)}
+.nav a.on{background:var(--ink);color:var(--bg)}
+.nav a.cv{background:var(--or);color:#111}
+.nav a.cv .r i+i{color:#111}
+.burger{display:none;align-items:center;gap:10px;padding:0 16px;background:var(--ink);color:var(--bg);border:0;font-weight:700;cursor:pointer;min-width:96px;justify-content:center}
+@media(max-width:860px){.nav a:not(.cv){display:none}.burger{display:flex}.logo small{display:none}}
+.menu{position:fixed;inset:0;z-index:60;background:var(--or);color:#111;display:flex;flex-direction:column;justify-content:center;padding:24px max(6vw,20px);transform:translateY(-101%);transition:transform .45s cubic-bezier(.7,0,.2,1)}
+.menu.open{transform:none}
+.menu a{display:block;text-decoration:none;font-weight:900;font-variation-settings:"wdth" 62;font-size:clamp(56px,16vw,120px);line-height:.95;border-bottom:3px solid #111}
+.menu a:hover{background:#111;color:var(--or)}
+.menu .x{position:absolute;top:12px;right:16px;min-height:48px;padding:0 18px;background:#111;color:var(--or);border:0;font-weight:700;cursor:pointer}
+.wipe{position:fixed;inset:0;z-index:80;background:var(--or);transform:translateY(101%);pointer-events:none;display:grid;place-items:center;visibility:hidden}
+.wipe span{font-weight:900;font-variation-settings:"wdth" 62;font-size:clamp(48px,10vw,140px);color:#111;line-height:1}
+.cur{position:fixed;left:0;top:0;width:18px;height:18px;border:2px solid var(--or);z-index:90;pointer-events:none;transform:translate(-50%,-50%);transition:width .18s,height .18s,background .18s;display:none}
+.cur.hot{width:46px;height:46px;background:rgba(255,79,0,.14)}
+@media (pointer:fine){.cur{display:block}}
+</style>
+<header class="top">
+  <div class="w">
+    <a class="logo" href="#home" data-go><b>MR</b><span>Megh Raval<small>Mechanical engineering, PDEU</small></span></a>
+    <nav class="nav" id="nav">
+      <a href="#projects" data-go><span class="r"><i>Projects</i><i>Projects</i></span></a>
+      <a href="#research" data-go><span class="r"><i>Research</i><i>Research</i></span></a>
+      <a href="#publications" data-go><span class="r"><i>Publications</i><i>Publications</i></span></a>
+      <a href="#about" data-go><span class="r"><i>About</i><i>About</i></span></a>
+      <a class="cv" href="Megh_Raval_CV.pdf" target="_blank" rel="noopener"><span class="r"><i>CV ↗</i><i>CV ↗</i></span></a>
+      <button class="burger" id="burger" aria-expanded="false" aria-controls="menu">Menu</button>
+    </nav>
+  </div>
+</header>
+<div class="menu" id="menu" aria-hidden="true">
+  <button class="x" id="menuX">Close</button>
+  <a href="#home" data-go>Home</a><a href="#projects" data-go>Projects</a><a href="#research" data-go>Research</a><a href="#publications" data-go>Publications</a><a href="#about" data-go>About</a>
+</div>
+<div class="wipe" id="wipe" aria-hidden="true"><span id="wipeT"></span></div>
+<div class="cur" id="cur" aria-hidden="true"></div>
+
+<style>
+.tb{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));border:2px solid var(--ink);background:var(--bg)}
+.tb div{padding:8px 12px 10px;border-right:2px solid var(--ink);font-size:15px;font-weight:650;line-height:1.3}
+.tb div:last-child{border-right:0}
+.tb div small{display:block;font:400 13px "IBM Plex Mono",monospace;color:var(--mute);margin-bottom:2px}
+@media(max-width:760px){.tb{grid-template-columns:repeat(2,minmax(0,1fr))}.tb div{border-bottom:2px solid var(--ink)}.tb div:nth-child(2n){border-right:0}.tb div:last-child{grid-column:1/-1;border-bottom:0}}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 22px;font-weight:750;text-decoration:none;border:2px solid var(--ink);background:var(--ink);color:var(--bg);position:relative;overflow:hidden;isolation:isolate;cursor:pointer;transition:color .25s}
+.btn::before{content:"";position:absolute;inset:0;background:var(--or);transform:translateX(-101%);transition:transform .3s cubic-bezier(.7,0,.2,1);z-index:-1}
+.btn:hover{color:#111}.btn:hover::before{transform:none}
+.btn.ghost{background:transparent;color:var(--ink)}
+.phead{padding-block:clamp(36px,6vw,84px) clamp(24px,3vw,40px);border-bottom:2px solid var(--ink)}
+.phead .big{font-size:clamp(76px,13vw,200px)}
+.phead p.l{font-size:clamp(19px,1.8vw,24px);line-height:1.35;max-width:46ch;margin:22px 0 28px}
+.sec{padding-block:clamp(44px,6vw,96px)}
+.lbl{font:500 13px "IBM Plex Mono",monospace;color:var(--mute)}
+</style>
+
+<!-- ===================== HOME ===================== -->
+<main data-page="home">
+<style>
+.hero{border-bottom:2px solid var(--ink)}
+.hero .w{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:clamp(20px,3vw,44px);padding-block:clamp(28px,4vw,56px)}
+.hero .big{font-size:clamp(92px,13.8vw,232px)}
+.hero .big span{display:block}
+.hero .big span+span{color:transparent;-webkit-text-stroke:2.5px var(--ink)}
+.hero .l{font-size:clamp(19px,1.7vw,23px);line-height:1.38;margin:26px 0 28px;max-width:32ch}
+.hero .btns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
+.hero .left{display:flex;flex-direction:column}
+.hero .tb{margin-top:auto;--n:2}
+.hero .tb div:nth-child(2n){border-right:0}.hero .tb div:nth-child(-n+2){border-bottom:2px solid var(--ink)}
+@media(max-width:980px){.hero .w{grid-template-columns:minmax(0,1fr)}.hero .l{max-width:none}}
+</style>
+<section class="hero">
+  <div class="w">
+    <div class="left">
+      <h1 class="big"><span>Megh</span><span>Raval</span></h1>
+      <p class="l">Mechanical engineering student who prints, joins and tests materials, then builds the machines and software around them.</p>
+      <div class="btns"><a class="btn" href="#projects" data-go>See the projects →</a><a class="btn ghost" href="#publications" data-go>7 publications</a></div>
+      <div class="tb"><div><small>Discipline</small>Mechanical engineering</div><div><small>Institution</small>PDEU, India · 2024–28</div><div><small>Focus</small>AM, composites, compliant mechanisms</div><div><small>Sheet</small>Home · rev. Dec 2026</div></div>
+    </div>
+    <div class="lk" data-linkage></div>
+  </div>
+</section>
+
+<style>
+.lk{background:var(--vp);color:#e9e7e1;border:2px solid var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
+.lk .tbar{display:flex;flex-wrap:wrap;align-items:stretch;border-bottom:1px solid #3a3b40}
+.lk .tbar .ttl{flex:1 1 200px;padding:10px 14px;font:500 13px "IBM Plex Mono",monospace;color:#a9a79f}
+.lk .tbar .ttl b{color:#fff;font-weight:600}
+.seg{display:flex}
+.seg button{min-height:44px;padding:0 16px;border:0;border-left:1px solid #3a3b40;background:transparent;color:#e9e7e1;font-weight:650;font-size:15px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--or);color:#111}
+.seg button:hover:not([aria-pressed=true]){background:#2a2b30}
+.lk canvas{display:block;width:100%;height:100%;min-height:300px;aspect-ratio:16/11;cursor:grab;touch-action:none}
+.lk canvas:active{cursor:grabbing}
+.lk .ctl{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid #3a3b40;flex-wrap:wrap}
+.lk .ctl button{min-height:40px;min-width:76px;padding:0 12px;background:#e9e7e1;color:#111;border:0;font-weight:700;cursor:pointer}
+.lk .ctl button:hover{background:var(--or)}
+.lk input[type=range]{flex:1 1 160px;accent-color:var(--or);height:28px}
+.lk .ctl .mono{font-size:13px;color:#a9a79f;min-width:9ch}
+.lk .ro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #3a3b40}
+.lk .ro>div{padding:10px 14px;border-right:1px solid #3a3b40}
+.lk .ro>div:last-child{border-right:0}
+.lk .ro small{display:block;font:400 12px "IBM Plex Mono",monospace;color:#8f8d86}
+.lk .ro b{font:600 17px "IBM Plex Mono",monospace;color:#fff}
+.lk .bars{display:grid;gap:4px;margin-top:6px}
+.lk .bars i{display:grid;grid-template-columns:1.2em minmax(0,1fr);gap:6px;align-items:center;font:400 12px "IBM Plex Mono",monospace;font-style:normal;color:#a9a79f}
+.lk .bars i s{display:block;height:7px;background:#2a2b30;position:relative}
+.lk .bars i s u{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--or)}
+.lk .legend{display:flex;align-items:center;gap:0;margin-top:6px}
+.lk .legend span{flex:1;height:10px}
+.lk .legend+small{margin-top:3px}
+@media(max-width:600px){.lk .ro{grid-template-columns:repeat(2,minmax(0,1fr))}.lk .ro>div:nth-child(2){border-right:0}.lk .ro>div:nth-child(-n+2){border-bottom:1px solid #3a3b40}}
+</style>
+
+<style>
+.state{border-bottom:2px solid var(--ink)}
+.state .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:clamp(20px,4vw,64px);padding-block:clamp(44px,6vw,96px)}
+.state p{margin:0;font-size:clamp(26px,3.2vw,46px);line-height:1.12;font-weight:560;font-variation-settings:"wdth" 88;letter-spacing:-.01em}
+.state p mark{background:none;color:inherit;box-shadow:inset 0 -.28em 0 var(--or)}
+@media(max-width:860px){.state .w{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="state">
+  <div class="w">
+    <div class="lbl">In one paragraph</div>
+    <p>Third year at PDEU with <mark>seven peer-reviewed papers</mark>, three at ASME IMECE-India 2026 and a first-author review at TMS 2026. I led the software for a LIBS analysis pipeline built with ISRO, made composite specimens at ATIRA, and built a CNC machine that holds <mark>0.08 mm for about ₹6,500</mark>.</p>
+  </div>
+</section>
+
+<style>
+.strip{padding-block:clamp(44px,6vw,96px) 0}
+.strip .hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:28px}
+.strip .ar{display:flex}
+.strip .ar button{min-width:56px;min-height:50px;border:2px solid var(--ink);background:var(--bg);font-size:22px;font-weight:700;cursor:pointer}
+.strip .ar button+button{border-left:0}
+.strip .ar button:hover{background:var(--ink);color:var(--bg)}
+.rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.card{flex:0 0 min(460px,86vw);scroll-snap-align:start;border-right:2px solid var(--ink);text-decoration:none;display:flex;flex-direction:column;position:relative;isolation:isolate;transition:color .3s}
+.card::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .4s cubic-bezier(.7,0,.2,1);z-index:-1}
+.card:hover{color:var(--bg)}.card:hover::before{transform:none}
+.card .pic{aspect-ratio:4/3;border-bottom:2px solid var(--ink);display:grid;place-items:center;padding:22px;background:var(--soft);transition:background .3s}
+.card:hover .pic{background:var(--or)}
+.card .pic svg{width:100%;height:100%;color:var(--ink)}
+.card:hover .pic svg{color:#111}
+.card .tx{padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{margin:0;font-size:clamp(30px,3vw,42px);line-height:.95;font-weight:880;font-variation-settings:"wdth" 66}
+.card p{margin:0;font-size:16px}
+.card .go{margin-top:auto;padding-top:10px;font-weight:750}
+.card .go::after{content:" →";display:inline-block;transition:transform .25s}
+.card:hover .go::after{transform:translateX(8px)}
+</style>
+<section class="strip">
+  <div class="w">
+    <div class="hd"><h2>Selected work</h2><div class="ar"><button id="prev" aria-label="Previous project">←</button><button id="next" aria-label="Next project">→</button></div></div>
+  </div>
+  <div class="rail" id="rail">
+    <a class="card" href="#cmtool" data-go><div class="pic" data-art="flex"></div><div class="tx"><span class="lbl">Python · FEA · 3D printing</span><h3>cmtool</h3><p>Turns rigid four-bar linkages into one-piece compliant mechanisms you can print.</p><span class="go">Open project</span></div></a>
+    <a class="card" href="#cnc" data-go><div class="pic" data-art="cnc"></div><div class="tx"><span class="lbl">Hardware · firmware · IoT</span><h3>Precision CNC machine</h3><p>CoreXY, 250 × 250 mm, built end to end. 0.08 mm for about ₹6,500.</p><span class="go">Open project</span></div></a>
+    <a class="card" href="#libs" data-go><div class="pic" data-art="libs"></div><div class="tx"><span class="lbl">Spectroscopy · Python · with ISRO</span><h3>LIBS analysis pipeline</h3><p>Raw laser-induced breakdown spectra in, elemental composition out.</p><span class="go">Open project</span></div></a>
+    <a class="card" href="#mera" data-go><div class="pic" data-art="mera"></div><div class="tx"><span class="lbl">C · language design</span><h3>MeRa</h3><p>A dynamically typed programming language, written in C.</p><span class="go">Open project</span></div></a>
+  </div>
+</section>
+
+<style>
+.tick{background:var(--or);color:#111;border-bottom:2px solid var(--ink);overflow:hidden;white-space:nowrap;margin-top:clamp(44px,6vw,96px);border-top:2px solid var(--ink)}
+.tick div{display:inline-block;padding:16px 0;font-weight:850;font-variation-settings:"wdth" 70;font-size:clamp(24px,2.6vw,36px);animation:tk 38s linear infinite}
+.tick div span{padding:0 22px}
+.tick div span::after{content:"■";font-size:.5em;vertical-align:.3em;margin-left:44px}
+@keyframes tk{to{transform:translateX(-50%)}}
+</style>
+<div class="tick" aria-hidden="true"><div id="tk"><span>ASME IMECE-India 2026</span><span>TMS 2026 · Springer</span><span>Multimedia Tools and Applications</span><span>ISRO</span><span>ATIRA</span><span>Google Developer Groups</span><span>AICTE IDEA Lab</span><span>DEV: INIT winners</span></div></div>
+
+<style>
+.idx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:2px solid var(--ink)}
+.idx a{display:flex;flex-direction:column;gap:12px;min-height:280px;padding:clamp(22px,3vw,40px) max(2vw,16px);text-decoration:none;border-right:2px solid var(--ink);transition:background .25s,color .25s}
+.idx a:last-child{border-right:0}
+.idx a:hover{background:var(--ink);color:var(--bg)}
+.idx a:hover .k{color:var(--or)}
+.idx .k{font:600 clamp(64px,7vw,108px)/0.9 "Archivo",sans-serif;font-variation-settings:"wdth" 62;font-weight:900}
+.idx h3{margin:0;font-size:26px;font-weight:820;font-variation-settings:"wdth" 80}
+.idx p{margin:0;font-size:16px;max-width:36ch}
+.idx .go{margin-top:auto;font-weight:750}
+@media(max-width:860px){.idx{grid-template-columns:minmax(0,1fr)}.idx a{border-right:0;border-bottom:2px solid var(--ink);min-height:0}}
+</style>
+<section class="idx">
+  <a href="#publications" data-go><span class="k">7</span><h3>Publications</h3><p>Three ASME and three Springer conference papers, one journal review. First author on one.</p><span class="go">Read them →</span></a>
+  <a href="#research" data-go><span class="k">3</span><h3>Research roles</h3><p>LIBS with ISRO, composites at ATIRA, advanced manufacturing and welding with Dr. Badheka.</p><span class="go">See the research →</span></a>
+  <a href="#about" data-go><span class="k">4</span><h3>Leadership roles</h3><p>Hackathon-winning captain, LIBS software lead, GDG Head of Open Source, IDEA Lab ambassador.</p><span class="go">About me →</span></a>
+</section>
+</main>
+
+<!-- ===================== PROJECTS INDEX ===================== -->
+<main data-page="projects" hidden>
+<style>
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-left:2px solid var(--ink);border-top:2px solid var(--ink);margin-block:clamp(28px,4vw,56px) clamp(44px,6vw,96px)}
+.pgrid .card{border-bottom:2px solid var(--ink);flex:none}
+.pgrid .card .pic{aspect-ratio:16/9}
+@media(max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="phead"><div class="w"><div class="lbl">Sheet 02 of 06 — projects</div><h1 class="big">Projects</h1><p class="l">Four things I built or am building: a design tool, a machine, an analysis pipeline and a programming language.</p></div></section>
+<div class="w"><div class="pgrid" id="pgrid"></div></div>
+</main>
+
+<!-- ===================== PROJECT: CMTOOL ===================== -->
+<main data-page="cmtool" hidden>
+<style>
+.proj .phead .big{font-size:clamp(72px,12vw,180px)}
+.proj .tb{--n:4;margin-top:6px}
+.demo{padding-block:clamp(28px,4vw,56px)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(24px,4vw,64px);padding-block:clamp(36px,5vw,72px);border-top:2px solid var(--ink)}
+.cols h3{margin:0;font-size:clamp(28px,3vw,40px);line-height:1;font-weight:860;font-variation-settings:"wdth" 70}
+.cols p{margin:0 0 14px;max-width:64ch}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border:2px solid var(--ink);margin-top:8px}
+.steps div{padding:16px 16px 18px;border-right:2px solid var(--ink);position:relative;transition:background .2s,color .2s}
+.steps div:last-child{border-right:0}
+.steps div:hover{background:var(--or);color:#111}
+.steps b{display:block;font-size:19px;font-variation-settings:"wdth" 80;font-weight:820;margin-bottom:4px}
+.steps span{font-size:15px}
+@media(max-width:700px){.steps div{border-right:0;border-bottom:2px solid var(--ink)}.steps div:last-child{border-bottom:0}}
+.pn{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.pn a{padding:22px max(2vw,16px);text-decoration:none;transition:background .2s,color .2s}
+.pn a+a{border-left:2px solid var(--ink);text-align:right}
+.pn a:hover{background:var(--or);color:#111}
+.pn a b{display:block;font-size:clamp(26px,3vw,40px);font-weight:880;font-variation-settings:"wdth" 66;line-height:1}
+.wip{display:inline-block;background:var(--or);color:#111;font-weight:750;font-size:14px;padding:3px 10px;vertical-align:middle}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+</style>
+<div class="proj">
+<section class="phead"><div class="w"><div class="lbl">Sheet 02.1 — projects / cmtool</div><h1 class="big">cmtool</h1><p class="l">An open-source Python toolkit that converts rigid planar four-bar linkages into one-piece, flexure-based compliant mechanisms. <span class="wip">In progress</span></p>
+<div class="tb"><div><small>Role</small>Co-developer</div><div><small>Team</small>Four undergraduates</div><div><small>Stack</small>Python, FEA, CAD export</div><div><small>Code</small><a href="https://github.com/MeghRaval30/compliant-linkage-toolkit" target="_blank" rel="noopener">GitHub ↗</a></div></div></div></section>
+<div class="w demo"><div class="lk" data-linkage></div><p class="note">Interactive model for illustration. Strain is estimated from each flexure's bend angle with placeholder dimensions, not measured.</p></div>
+<div class="w">
+  <div class="cols"><h3>Why compliant</h3><div><p>Pin joints wear, need lubrication and carry backlash. A compliant mechanism replaces each pin with a thin flexure, so the whole linkage prints as a single part with no assembly.</p><p>The catch is that flexures can't spin a full turn. The input can only swing through a limited arc, and every flexure has to stay under the material's strain limit. Designing that by hand is slow; cmtool does it in one pass.</p></div></div>
+  <div class="cols"><h3>What it does</h3><div>
+    <div class="steps"><div><b>Rigid input</b><span>A four-bar defined by its link lengths.</span></div><div><b>Convert</b><span>Pins become flexures, placed so each flexure's pivot lands on the original joint.</span></div><div><b>Check</b><span>Strain, geometry and printability, with the limiting joint reported.</span></div><div><b>Simulate</b><span>Pseudo-rigid-body model and a nonlinear beam FEA solver.</span></div><div><b>Export</b><span>Printable STL and STEP, plus an interactive viewer.</span></div></div>
+    <p style="margin-top:18px">Next: print each design twice, once rigid with pins and once compliant, film both, and compare the paths they trace against the simulation.</p>
+    <a class="btn" href="https://github.com/MeghRaval30/compliant-linkage-toolkit" target="_blank" rel="noopener">github.com/MeghRaval30/compliant-linkage-toolkit ↗</a>
+  </div></div>
+</div>
+<nav class="pn"><a href="#mera" data-go><span class="lbl">← Previous</span><b>MeRa</b></a><a href="#cnc" data-go><span class="lbl">Next →</span><b>CNC machine</b></a></nav>
+</div>
+</main>
+
+<!-- ===================== PROJECT: CNC ===================== -->
+<main data-page="cnc" hidden>
+<style>
+.vp{background:var(--vp);color:#e9e7e1;border:2px solid var(--ink)}
+.vp canvas{display:block;width:100%;aspect-ratio:16/9;min-height:280px}
+.vp .ro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #3a3b40}
+.vp .ro>div{padding:10px 14px;border-right:1px solid #3a3b40}
+.vp .ro>div:last-child{border-right:0}
+.vp .ro small{display:block;font:400 12px "IBM Plex Mono",monospace;color:#8f8d86}
+.vp .ro b{font:600 17px "IBM Plex Mono",monospace;color:#fff}
+.vp .tbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:stretch;border-bottom:1px solid #3a3b40}
+.vp .tbar .ttl{padding:10px 14px;font:500 13px "IBM Plex Mono",monospace;color:#a9a79f}
+.vp .tbar .ttl b{color:#fff;font-weight:600}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--ink);margin-top:clamp(24px,3vw,40px)}
+.stat div{padding:18px 20px;border-right:2px solid var(--ink)}
+.stat div:last-child{border-right:0}
+.stat b{display:block;font-size:clamp(44px,5vw,72px);font-weight:900;font-variation-settings:"wdth" 62;line-height:.95}
+.stat div:first-child b{color:var(--or)}
+@media(max-width:700px){.stat{grid-template-columns:minmax(0,1fr)}.stat div{border-right:0;border-bottom:2px solid var(--ink)}.stat div:last-child{border-bottom:0}.vp .ro{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="proj">
+<section class="phead"><div class="w"><div class="lbl">Sheet 02.2 — projects / CNC machine</div><h1 class="big">CNC machine</h1><p class="l">A multi-tool desktop CNC machine built end to end: frame, CoreXY motion system, control electronics, firmware and a custom IoT control platform.</p>
+<div class="tb"><div><small>Role</small>Designer and builder</div><div><small>Work area</small>250 × 250 mm</div><div><small>Motion</small>CoreXY</div><div><small>Control</small>Custom electronics, IoT</div></div>
+<div class="stat"><div><b>0.08 mm</b>print accuracy</div><div><b>₹6,500</b>about, total build cost</div><div><b>1</b>person, frame to firmware</div></div></div></section>
+<div class="w demo">
+  <div class="vp" id="xy">
+    <div class="tbar"><div class="ttl"><b>CoreXY kinematics</b> · two fixed motors share both axes through crossed belts</div><div class="seg"><button id="xyPlay" aria-pressed="true">Running</button></div></div>
+    <canvas aria-label="CoreXY gantry drawing the letters MR, with both belt paths and motor positions"></canvas>
+    <div class="ro"><div><small>X</small><b id="xyX">0.0</b></div><div><small>Y</small><b id="xyY">0.0</b></div><div><small>Motor A = X + Y</small><b id="xyA">0.0</b></div><div><small>Motor B = X − Y</small><b id="xyB">0.0</b></div></div>
+  </div>
+  <p class="note">Schematic of the CoreXY principle, not a model of this exact frame. Positions in mm.</p>
+</div>
+<div class="w">
+  <div class="cols"><h3>Why CoreXY</h3><div><p>In a CoreXY machine both motors stay fixed to the frame and drive two crossed belts. Moving one motor alone moves the head diagonally; moving both together gives pure X or pure Y. The moving mass stays low, which is what lets a cheap frame hold tight accuracy.</p></div></div>
+  <div class="cols"><h3>Build log</h3><div><p>The full build, from frame to first cut, is on LinkedIn with video.</p><a class="btn" href="https://lnkd.in/p/dWDyKYiw" target="_blank" rel="noopener">Build log and video ↗</a></div></div>
+</div>
+<nav class="pn"><a href="#cmtool" data-go><span class="lbl">← Previous</span><b>cmtool</b></a><a href="#libs" data-go><span class="lbl">Next →</span><b>LIBS pipeline</b></a></nav>
+</div>
+</main>
+
+<!-- ===================== PROJECT: LIBS ===================== -->
+<main data-page="libs" hidden>
+<div class="proj">
+<section class="phead"><div class="w"><div class="lbl">Sheet 02.3 — projects / LIBS pipeline</div><h1 class="big">LIBS pipeline</h1><p class="l">Laser-induced breakdown spectroscopy fires a laser pulse at a sample and reads the light from the plasma it makes. I led the software that turns those raw spectra into elemental composition.</p>
+<div class="tb"><div><small>Role</small>Lead developer</div><div><small>With</small>PDEU and ISRO</div><div><small>Mentors</small>Dr. P. Baruah, Dr. A. Bhatt</div><div><small>Status</small>Manuscript in preparation</div></div></div></section>
+<div class="w demo">
+  <div class="vp" id="sp">
+    <div class="tbar"><div class="ttl"><b>Pipeline stages</b> · pick a stage</div><div class="seg" id="spSeg"><button data-s="0" aria-pressed="true">Raw</button><button data-s="1" aria-pressed="false">Baseline</button><button data-s="2" aria-pressed="false">Peaks</button><button data-s="3" aria-pressed="false">Composition</button></div></div>
+    <canvas aria-label="Spectrum plot showing the four pipeline stages"></canvas>
+    <div class="ro" style="grid-template-columns:minmax(0,1fr)"><div><small>Stage</small><b id="spT" style="font-size:15px">Raw spectrum straight off the spectrometer: noise, a broad continuum, and emission lines on top.</b></div></div>
+  </div>
+  <p class="note">Illustrative synthetic spectrum built from real emission-line positions. Not data from the project.</p>
+</div>
+<div class="w">
+  <div class="cols"><h3>What I built</h3><div><p>An end-to-end pipeline: ingest raw spectra, preprocess them, detect peaks automatically, identify elements, then run chemometric quantification and draw 2D maps of elemental composition.</p><p>Before, each sample meant hand-picking peaks. Now a sample's makeup comes out of one automated run.</p></div></div>
+  <div class="cols"><h3>My part</h3><div><p>I took ownership of the software side, from raw spectra to elemental identification, working with Dr. P. Baruah and Dr. A. Bhatt and two fellow students. The paper is being written for journal submission.</p></div></div>
+</div>
+<nav class="pn"><a href="#cnc" data-go><span class="lbl">← Previous</span><b>CNC machine</b></a><a href="#mera" data-go><span class="lbl">Next →</span><b>MeRa</b></a></nav>
+</div>
+</main>
+
+<!-- ===================== PROJECT: MERA ===================== -->
+<main data-page="mera" hidden>
+<style>
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:clamp(28px,4vw,56px) clamp(16px,2vw,28px);position:relative}
+.flow div{border:2px solid #e9e7e1;padding:16px 12px;text-align:center;font-weight:750;font-size:17px;position:relative;margin-right:28px;background:var(--vp);z-index:1;transition:background .2s,color .2s}
+.flow div:last-child{margin-right:0;background:var(--or);color:#111;border-color:var(--or)}
+.flow div small{display:block;font:400 12px "IBM Plex Mono",monospace;color:#8f8d86;margin-top:4px}
+.flow div:last-child small{color:#3a2a20}
+.flow div.on{background:#e9e7e1;color:#111}
+.flow div:not(:last-child)::after{content:"";position:absolute;right:-30px;top:50%;width:28px;height:2px;background:#e9e7e1}
+.flow .pk{position:absolute;width:12px;height:12px;background:var(--or);top:50%;margin-top:-6px;left:0;z-index:2;transition:left .5s cubic-bezier(.7,0,.2,1)}
+@media(max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}.flow div{margin:0 0 22px}.flow div:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-24px;width:2px;height:20px}.flow .pk{display:none}}
+</style>
+<div class="proj">
+<section class="phead"><div class="w"><div class="lbl">Sheet 02.4 — projects / MeRa</div><h1 class="big">MeRa</h1><p class="l">A dynamically typed programming language written in C, aimed at scientific computing and game development, with its own caching and data-storage layer for faster runtime.</p>
+<div class="tb"><div><small>Role</small>Author</div><div><small>Language</small>C</div><div><small>Typing</small>Dynamic</div><div><small>Code</small><a href="https://github.com/MeghRaval30/MeRa" target="_blank" rel="noopener">GitHub ↗</a></div></div></div></section>
+<div class="w demo">
+  <div class="vp">
+    <div class="tbar"><div class="ttl"><b>How a program moves through it</b> · schematic</div></div>
+    <div class="flow" id="flow"><span class="pk" id="pk"></span><div>Source<small>.mera text</small></div><div>Lexer<small>tokens</small></div><div>Parser<small>syntax tree</small></div><div>Runtime<small>dynamic types</small></div><div>Cache &amp; store<small>faster reruns</small></div></div>
+  </div>
+  <p class="note">General schematic of the stages a language implementation goes through, not a dump of MeRa's internals.</p>
+</div>
+<div class="w">
+  <div class="cols"><h3>Why build a language</h3><div><p>Writing a language from scratch is the fastest way to understand what every other language is doing for you: tokenising, parsing, managing memory and types at runtime. Doing it in C means doing all of it by hand.</p><a class="btn" href="https://github.com/MeghRaval30/MeRa" target="_blank" rel="noopener">github.com/MeghRaval30/MeRa ↗</a></div></div>
+</div>
+<nav class="pn"><a href="#libs" data-go><span class="lbl">← Previous</span><b>LIBS pipeline</b></a><a href="#cmtool" data-go><span class="lbl">Next →</span><b>cmtool</b></a></nav>
+</div>
+</main>
+
+<!-- ===================== RESEARCH ===================== -->
+<main data-page="research" hidden>
+<style>
+.rx{border-top:2px solid var(--ink);margin-block:clamp(28px,4vw,56px) clamp(44px,6vw,96px)}
+.rx article{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:clamp(20px,4vw,64px);padding:clamp(24px,3vw,44px) 0;border-bottom:2px solid var(--ink);transition:background .25s,padding .25s}
+.rx article:hover{background:var(--soft);padding-left:16px;padding-right:16px}
+.rx h3{margin:0 0 10px;font-size:clamp(30px,3.4vw,50px);line-height:.95;font-weight:880;font-variation-settings:"wdth" 66}
+.rx .who{font-size:16px;color:var(--mute)}
+.rx .dt{display:inline-block;margin-top:14px;background:var(--ink);color:var(--bg);font:500 13px "IBM Plex Mono",monospace;padding:3px 9px}
+.rx ul{list-style:none;margin:0;padding:0}
+.rx li{display:grid;grid-template-columns:28px minmax(0,1fr);margin-bottom:14px;max-width:66ch}
+.rx li::before{content:"";width:12px;height:12px;background:var(--or);margin-top:.45em}
+.rx .links{margin-top:6px}
+.rx .links a{font-weight:700;margin-right:18px}
+@media(max-width:860px){.rx article{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="phead"><div class="w"><div class="lbl">Sheet 03 of 06 — research</div><h1 class="big">Research</h1><p class="l">Spectroscopy software, composites and additive manufacturing. Three groups, one thread: how materials are made, joined and measured.</p></div></section>
+<div class="w"><div class="rx">
+  <article><div><h3>LIBS analysis pipeline</h3><div class="who">Lead developer · PDEU with ISRO · Mentors: Dr. P. Baruah, Dr. A. Bhatt</div><span class="dt">Manuscript in preparation</span></div>
+  <div><ul><li>Took the lead on an end-to-end pipeline for laser-induced breakdown spectroscopy: raw spectra in, preprocessing, automatic peak detection, elemental identification.</li><li>Implemented chemometric quantification and 2D maps of elemental composition, so a sample's makeup comes out of one automated run.</li></ul><div class="links"><a href="#libs" data-go>See the pipeline →</a></div></div></article>
+  <article><div><h3>Composites at ATIRA</h3><div class="who">Research intern · Ahmedabad Textile Industry's Research Association · Supervisor: Ankush Sharma</div><span class="dt">May – Jun 2026</span></div>
+  <div><ul><li>Manufactured fibre-reinforced plastic (FRP) composite specimens with the materials research team.</li><li>Wrote a research paper on the work for CINCE 2026, the 5th Composites Industries National Conference &amp; Exhibition, Nirma University.</li></ul></div></article>
+  <article><div><h3>Advanced manufacturing &amp; welding</h3><div class="who">Undergraduate researcher · PDEU · Advisor: Dr. Vishvesh J. Badheka</div><span class="dt">6 papers</span></div>
+  <div><ul><li>Co-authored six conference papers (three ASME, three Springer/TMS) on metal and polymer additive manufacturing, joining of 3D-printed polymers and dissimilar-metal spot welding.</li><li>First author on the TMS 2026 review of additive manufacturing for lightweight alloys and composites.</li><li>Torsion-tested 3D-printed carbon-fibre PLA at 0° and 90° build orientations, adapting the metals standard ISO 18338:2021, since none exists for printed polymers.</li></ul><div class="links"><a href="#publications" data-go>See the papers →</a></div></div></article>
+</div></div>
+</main>
+
+<!-- ===================== PUBLICATIONS ===================== -->
+<main data-page="publications" hidden>
+<style>
+.fl{display:flex;flex-wrap:wrap;border:2px solid var(--ink);width:max-content;max-width:100%;margin-block:clamp(24px,3vw,40px) 0}
+.fl button{min-height:48px;padding:0 18px;background:var(--bg);border:0;border-right:2px solid var(--ink);font-weight:680;cursor:pointer}
+.fl button:last-child{border-right:0}
+.fl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fl button:hover:not([aria-pressed=true]){background:var(--or);color:#111}
+.fl button sup{font:500 12px "IBM Plex Mono",monospace;margin-left:4px}
+.pl{list-style:none;margin:clamp(20px,3vw,32px) 0 clamp(44px,6vw,96px);padding:0;border-top:2px solid var(--ink)}
+.pl li[hidden]{display:none}
+.pl li{border-bottom:2px solid var(--ink)}
+.pl button.t{all:unset;box-sizing:border-box;display:grid;grid-template-columns:4.2em minmax(0,1fr) 7.5em 2em;gap:16px;align-items:baseline;width:100%;padding:22px 0;cursor:pointer;transition:background .2s,color .2s,padding .2s}
+.pl button.t:hover,.pl button.t:focus-visible{background:var(--ink);color:var(--bg);padding-left:16px;padding-right:16px}
+.pl .n{font:900 clamp(30px,3vw,44px)/1 "Archivo",sans-serif;font-variation-settings:"wdth" 62}
+.pl button.t:hover .n{color:var(--or)}
+.pl .ti{font-size:clamp(19px,1.8vw,24px);font-weight:700;line-height:1.22;font-variation-settings:"wdth" 92}
+.pl .ve{display:block;font-size:15px;font-weight:400;margin-top:6px;color:var(--mute)}
+.pl button.t:hover .ve{color:inherit}
+.pl .fa{display:inline-block;background:var(--or);color:#111;font-size:13px;font-weight:750;padding:1px 8px;margin-left:8px;vertical-align:3px}
+.pl .yr{font:500 14px "IBM Plex Mono",monospace;text-align:right}
+.pl .pm{font:500 26px/1 "IBM Plex Mono",monospace;text-align:right}
+.pl .more{display:none;padding:0 0 24px calc(4.2em + 16px);max-width:calc(66ch + 6em);font-size:16px}
+.pl li.open .more{display:block}
+.pl .more a{display:inline-block;margin-top:12px;font:600 14px "IBM Plex Mono",monospace;text-decoration:none;background:var(--or);color:#111;padding:6px 10px}
+.pl .more a:hover{background:var(--ink);color:var(--bg)}
+.peek{position:fixed;left:0;top:0;z-index:70;pointer-events:none;background:var(--or);color:#111;padding:14px 16px;width:200px;transform:translate(24px,-50%) scale(.6);opacity:0;transition:opacity .15s,transform .2s}
+.peek.on{opacity:1;transform:translate(24px,-50%) scale(1)}
+.peek b{display:block;font-weight:900;font-variation-settings:"wdth" 62;font-size:52px;line-height:.9}
+.peek small{font:500 12px "IBM Plex Mono",monospace}
+@media(max-width:700px){.pl button.t{grid-template-columns:2.4em minmax(0,1fr) 1.6em}.pl .yr{display:none}.pl .more{padding-left:0}}
+</style>
+<section class="phead"><div class="w"><div class="lbl">Sheet 04 of 06 — publications</div><h1 class="big">Papers</h1><p class="l">Seven peer-reviewed: one journal article and six conference papers. Open any one for the full citation and DOI.</p>
+<div class="fl" id="fl" role="group" aria-label="Filter publications"><button data-f="all" aria-pressed="true">All<sup>7</sup></button><button data-f="first" aria-pressed="false">First author<sup>1</sup></button><button data-f="asme" aria-pressed="false">ASME<sup>3</sup></button><button data-f="tms" aria-pressed="false">Springer TMS<sup>3</sup></button><button data-f="journal" aria-pressed="false">Journal<sup>1</sup></button></div></div></section>
+<div class="w"><ol class="pl" id="pl">
+  <li data-k="first tms" data-v="TMS" data-d="Springer · 2026"><button class="t" aria-expanded="false"><span class="n">01</span><span class="ti">Additive Manufacturing for Lightweight Metal Alloys and Composite Materials: Processes, Performance, Applications, and Future<span class="fa">First author</span><span class="ve">TMS 2026 Supplemental Proceedings, Springer</span></span><span class="yr">2026</span><span class="pm">+</span></button>
+  <div class="more"><b>M. Raval</b>, R. Pandya, S. Panchal, V. Badheka. <i>TMS 2026 Supplemental Proceedings</i>, Springer, pp. 121–131.<br><a href="https://doi.org/10.1007/978-3-032-13828-6_10" target="_blank" rel="noopener">doi:10.1007/978-3-032-13828-6_10 ↗</a></div></li>
+  <li data-k="asme" data-v="ASME" data-d="IMECE-India · 2026"><button class="t" aria-expanded="false"><span class="n">02</span><span class="ti">Torsional Properties of FDM 3D-Printed PLA-CF: The Effect of Build Orientation<span class="ve">Proc. ASME IMECE-India 2026</span></span><span class="yr">2026</span><span class="pm">+</span></button>
+  <div class="more">Z. Rathod, <b>M. Raval</b>, D. Shah, R. Pandya, V. J. Badheka. <i>Proc. ASME IMECE-India 2026</i>, Vol. 1, Paper V001T01A015.<br><a href="https://doi.org/10.1115/IMECE-INDIA2026-188058" target="_blank" rel="noopener">doi:10.1115/IMECE-INDIA2026-188058 ↗</a></div></li>
+  <li data-k="asme" data-v="ASME" data-d="IMECE-India · 2026"><button class="t" aria-expanded="false"><span class="n">03</span><span class="ti">Homogeneous Joining of Additively Manufactured Polymers Using Friction Spin Techniques With Consumable Tool Pin<span class="ve">Proc. ASME IMECE-India 2026</span></span><span class="yr">2026</span><span class="pm">+</span></button>
+  <div class="more">K. Patel, R. Pandya, P. Aparnathi, <b>M. Raval</b>, D. Shah, V. Badheka. <i>Proc. ASME IMECE-India 2026</i>, Vol. 1, Paper V001T01A007.<br><a href="https://doi.org/10.1115/IMECE-INDIA2026-187653" target="_blank" rel="noopener">doi:10.1115/IMECE-INDIA2026-187653 ↗</a></div></li>
+  <li data-k="asme" data-v="ASME" data-d="IMECE-India · 2026"><button class="t" aria-expanded="false"><span class="n">04</span><span class="ti">Investigation of Microstructure and Mechanical Properties of Resistance Spot Welded Dissimilar Copper and Magnesium Joints<span class="ve">Proc. ASME IMECE-India 2026</span></span><span class="yr">2026</span><span class="pm">+</span></button>
+  <div class="more">P. Aparnathi, K. Patel, R. Pandya, <b>M. Raval</b>, V. Badheka. <i>Proc. ASME IMECE-India 2026</i>, Vol. 4, Paper V004T07A026.<br><a href="https://doi.org/10.1115/IMECE-INDIA2026-189464" target="_blank" rel="noopener">doi:10.1115/IMECE-INDIA2026-189464 ↗</a></div></li>
+  <li data-k="tms" data-v="TMS" data-d="Springer · 2026"><button class="t" aria-expanded="false"><span class="n">05</span><span class="ti">Desktop Metal 3D Printing Using (WAAM) Wire Arc Additive Manufacturing and Its Capabilities and Testing<span class="ve">TMS 2026 Supplemental Proceedings, Springer</span></span><span class="yr">2026</span><span class="pm">+</span></button>
+  <div class="more">R. Pandya, S. Panchal, <b>M. Raval</b>, V. Badheka. <i>TMS 2026 Supplemental Proceedings</i>, Springer, pp. 135–144.<br><a href="https://doi.org/10.1007/978-3-032-13828-6_11" target="_blank" rel="noopener">doi:10.1007/978-3-032-13828-6_11 ↗</a></div></li>
+  <li data-k="tms" data-v="TMS" data-d="Springer · 2026"><button class="t" aria-expanded="false"><span class="n">06</span><span class="ti">Quantum Computers and Hybrid Machine Learning Models for the Discovery of Lightweight Structural Alloys<span class="ve">TMS 2026 Supplemental Proceedings, Springer</span></span><span class="yr">2026</span><span class="pm">+</span></button>
+  <div class="more">S. Panchal, <b>M. Raval</b>, R. Pandya, V. Badheka. <i>TMS 2026 Supplemental Proceedings</i>, Springer, pp. 618–630.<br><a href="https://doi.org/10.1007/978-3-032-13828-6_53" target="_blank" rel="noopener">doi:10.1007/978-3-032-13828-6_53 ↗</a></div></li>
+  <li data-k="journal" data-v="MTAP" data-d="Springer journal · 2025"><button class="t" aria-expanded="false"><span class="n">07</span><span class="ti">Crop Protection and Disease Detection Using Artificial Intelligence and Computer Vision: A Comprehensive Review<span class="ve">Multimedia Tools and Applications, Springer</span></span><span class="yr">2025</span><span class="pm">+</span></button>
+  <div class="more">K. Shah, R. Sushra, M. Shah, D. Shah, H. Shah, <b>M. Raval</b>, M. Prajapati. <i>Multimedia Tools and Applications</i>, vol. 84, no. 7, pp. 3723–3743, 2025.<br><a href="https://doi.org/10.1007/s11042-024-19205-9" target="_blank" rel="noopener">doi:10.1007/s11042-024-19205-9 ↗</a></div></li>
+</ol>
+<p class="lbl" style="margin:-60px 0 clamp(44px,6vw,96px)">Also: research paper presented at the Young Professionals International Conference (YPIC) India 2025.</p></div>
+<div class="peek" id="peek" aria-hidden="true"><b id="peekV">ASME</b><small id="peekD"></small></div>
+</main>
+
+<!-- ===================== ABOUT ===================== -->
+<main data-page="about" hidden>
+<style>
+.ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(24px,4vw,64px);padding-block:clamp(36px,5vw,72px);border-bottom:2px solid var(--ink)}
+.ab h3{margin:0;font-size:clamp(30px,3.4vw,50px);line-height:.95;font-weight:880;font-variation-settings:"wdth" 66}
+.edu b{display:block;font-size:clamp(24px,2.4vw,32px);font-weight:820;font-variation-settings:"wdth" 82;line-height:1.1}
+.edu p{margin:8px 0 0}
+.ld{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--ink);border-left:2px solid var(--ink)}
+.ld div{padding:18px 20px 22px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transition:background .2s,color .2s}
+.ld div:hover{background:var(--or);color:#111}
+.ld div:first-child{grid-column:1/-1;background:var(--ink);color:var(--bg)}
+.ld div:first-child:hover{background:var(--or);color:#111}
+.ld b{display:block;font-size:clamp(22px,2.2vw,30px);font-weight:860;font-variation-settings:"wdth" 74;line-height:1.02;margin-bottom:6px}
+.ld div:first-child b{font-size:clamp(30px,3.6vw,52px)}
+.ld small{display:block;font:500 13px "IBM Plex Mono",monospace;margin-bottom:8px;opacity:.75}
+.ld p{margin:0;font-size:16px}
+.sk{display:grid;gap:0;border-top:2px solid var(--ink)}
+.sk div{display:grid;grid-template-columns:12em minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.sk dt{font-weight:750}
+.sk dd{margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.sk dd span{border:1.5px solid var(--ink);padding:2px 9px;font-size:15px;transition:background .15s,color .15s}
+.sk dd span:hover{background:var(--ink);color:var(--bg)}
+.lst{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.lst li{display:grid;grid-template-columns:28px minmax(0,1fr);padding:12px 0;border-bottom:1px solid var(--rule)}
+.lst li::before{content:"";width:12px;height:12px;background:var(--or);margin-top:.45em}
+.ab p.pl2{margin:0 0 14px;font-size:clamp(19px,1.7vw,22px);line-height:1.45;max-width:58ch}
+@media(max-width:860px){.ab{grid-template-columns:minmax(0,1fr)}.ld{grid-template-columns:minmax(0,1fr)}.sk div{grid-template-columns:minmax(0,1fr);gap:8px}}
+</style>
+<section class="phead"><div class="w"><div class="lbl">Sheet 05 of 06 — about</div><h1 class="big">About</h1><p class="l">Third-year mechanical engineering student in Gandhinagar, India, heading towards a master's in manufacturing, robotics or composites.</p></div></section>
+<div class="w">
+  <section class="ab"><h3>Education</h3><div class="edu"><b>Pandit Deendayal Energy University</b><p>B.Tech, Mechanical Engineering · Gandhinagar, India · 2024 – 2028 · CGPA 8.1 / 10</p></div></section>
+  <section class="ab"><h3>Leadership</h3><div class="ld">
+    <div><small>Google × PDEU Innovation and Incubation Centre</small><b>Team captain, DEV: INIT Hackathon. Winners.</b><p>Captained the team that took first place.</p></div>
+    <div><small>PDEU with ISRO</small><b>Lead developer, LIBS pipeline</b><p>Took ownership of the software, from raw spectra to elemental identification.</p></div>
+    <div><small>Google Developer Group on Campus, PDEU · Oct 2025 – 2026</small><b>Head of Open Source</b><p>Led the chapter's open-source work.</p></div>
+    <div><small>AICTE IDEA Lab, PDEU · Aug 2025 – present</small><b>Student Ambassador</b><p>Ran three 3-day skill-development programmes on campus.</p></div>
+  </div></section>
+  <section class="ab"><h3>Skills</h3><dl class="sk" id="sk"></dl></section>
+  <section class="ab"><h3>On the bench now</h3><ul class="lst"><li>LIBS analysis manuscript, for journal submission</li><li>Handheld laser welding study with Dr. Badheka</li><li>Additive-manufactured composites paper with Dr. Pavan Kumar Gurrala</li><li>cmtool: printing rigid and compliant four-bars side by side and measuring their paths</li></ul></section>
+  <section class="ab" style="border-bottom:0"><h3>Off the bench</h3><div><p class="pl2">Ran my first half marathon in September 2026. Now training for a solo backyard ultra, a 5 km loop every hour until I stop, and for the Ironman 70.3 in Ahmedabad.</p><p class="pl2">The rest of the time: Formula 1, football, travelling, and the Renaissance.</p></div></section>
+</div>
+</main>
+
+<!-- ===================== FOOTER (every page) ===================== -->
+<style>
+footer{background:var(--ink);color:var(--bg);border-top:2px solid var(--ink)}
+footer .w{padding-block:clamp(48px,7vw,110px) 28px}
+footer .lbl{color:var(--or)}
+footer .mail{display:inline-block;margin:14px 0 22px;font-weight:900;font-variation-settings:"wdth" 62;font-size:clamp(38px,7.4vw,116px);line-height:.9;text-decoration:none;letter-spacing:-.01em;overflow-wrap:anywhere;transition:color .2s}
+footer .mail:hover{color:var(--or)}
+footer .row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:clamp(40px,5vw,72px)}
+footer .row a,footer .row button{display:inline-flex;align-items:center;min-height:50px;padding:0 20px;border:2px solid var(--bg);background:transparent;color:var(--bg);font-weight:700;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+footer .row a:hover,footer .row button:hover{background:var(--or);border-color:var(--or);color:#111}
+footer .tb{--n:5;border-color:var(--bg);background:var(--ink)}
+footer .tb div{border-color:var(--bg)}
+footer .tb div small{color:#9c9a94}
+@media(max-width:760px){footer .tb div{border-color:var(--bg)}}
+</style>
+<footer>
+  <div class="w">
+    <div class="lbl">Sheet 06 of 06 — contact</div>
+    <a class="mail" href="mailto:meghraval306@gmail.com">meghraval306@gmail.com</a>
+    <div class="row"><button id="copy">Copy email</button><a href="https://www.linkedin.com/in/meghraval306/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/MeghRaval30" target="_blank" rel="noopener">GitHub ↗</a><a href="Megh_Raval_CV.pdf" target="_blank" rel="noopener">CV, one page ↗</a></div>
+    <div class="tb"><div><small>Drawn by</small>Megh Raval</div><div><small>Location</small>Gandhinagar, India</div><div><small>Units</small>mm, unless noted</div><div><small>Revision</small>Dec 2026</div><div><small>Sheet</small><span id="sheetName">Home</span></div></div>
+  </div>
+</footer>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* ---------- Line art for project cards ---------- */
+const ART = {
+  flex: '<svg viewBox="0 0 200 150" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="miter"><rect x="14" y="122" width="172" height="14" fill="currentColor"/><path d="M40 122 L46 100 L54 100 L60 122Z" fill="currentColor"/><path d="M140 122 L146 98 L154 98 L160 122Z" fill="currentColor"/><path d="M50 100 Q50 92 54 88" stroke-width="2"/><path d="M54 88 L76 62 L84 68 L62 94Z" fill="currentColor"/><path d="M80 64 Q84 58 90 58" stroke-width="2"/><path d="M90 52 L140 46 L118 20Z" fill="currentColor"/><rect x="114" y="22" width="7" height="7" fill="none" stroke-width="2"/><path d="M140 50 Q146 54 148 60" stroke-width="2"/><path d="M144 60 L154 60 L154 98 L144 98Z" fill="currentColor"/><path d="M70 16 C100 2 150 2 176 28" stroke-dasharray="5 5" stroke-width="2"/></svg>',
+  cnc: '<svg viewBox="0 0 200 150" fill="none" stroke="currentColor" stroke-width="3"><rect x="20" y="14" width="160" height="122"/><rect x="12" y="6" width="18" height="18" fill="currentColor"/><rect x="170" y="6" width="18" height="18" fill="currentColor"/><circle cx="21" cy="127" r="6"/><circle cx="179" cy="127" r="6"/><rect x="20" y="66" width="160" height="10" fill="currentColor"/><rect x="96" y="58" width="26" height="26"/><path d="M21 15 L21 71 L109 71 M179 15 L179 71 L109 71" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M60 110 L60 92 L72 102 L84 92 L84 110 M96 110 L96 92 L108 92 L108 101 L96 101 L108 110" stroke-width="2.5"/></svg>',
+  libs: '<svg viewBox="0 0 200 150" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 132 H188 M14 132 V14" stroke-width="3"/><path d="M14 120 L30 118 L38 116 L42 70 L46 116 L60 112 L66 104 L70 38 L74 104 L86 106 L98 100 L104 60 L108 98 L120 102 L134 96 L138 24 L142 96 L156 104 L166 86 L170 104 L188 110"/><rect x="66" y="26" width="8" height="8" fill="currentColor"/><rect x="134" y="12" width="8" height="8" fill="currentColor"/><rect x="100" y="48" width="8" height="8" fill="currentColor"/><path d="M14 124 C60 104 120 98 188 112" stroke-dasharray="5 4" stroke-width="1.5"/></svg>',
+  mera: '<svg viewBox="0 0 200 150" fill="none" stroke="currentColor" stroke-width="3"><rect x="80" y="12" width="40" height="22" fill="currentColor"/><rect x="28" y="62" width="40" height="22"/><rect x="132" y="62" width="40" height="22"/><rect x="8" y="112" width="34" height="20"/><rect x="54" y="112" width="34" height="20" fill="currentColor"/><rect x="112" y="112" width="34" height="20"/><rect x="158" y="112" width="34" height="20"/><path d="M100 34 V48 H48 V62 M100 48 H152 V62 M48 84 V98 H25 V112 M48 98 H71 V112 M152 84 V98 H129 V112 M152 98 H175 V112" stroke-width="2.5"/></svg>'
+};
+$$('[data-art]').forEach(el => el.innerHTML = ART[el.dataset.art]);
+// projects index reuses the home cards
+$('#pgrid').innerHTML = $$('#rail .card').map(c => c.outerHTML).join('');
+$$('#pgrid [data-art]').forEach(el => el.innerHTML = ART[el.dataset.art]);
+
+/* ---------- Skills ---------- */
+const SK = [['Design and CAD/CAM', 'SolidWorks,Fusion 360,Mastercam,SinuTrain,KiCad'], ['Programming', 'Python,C'], ['Additive manufacturing', 'FDM / FFF,Resin (MSLA),OrcaSlicer,PrusaSlicer,Cura,Bambu Studio'], ['Machining and fabrication', 'CNC turning,Milling,VMC,HMC,Drilling,Grinding,MIG/TIG welding (assisted),Spot welding (assisted),Sheet metal,PCB soldering'], ['Testing', 'Torsion testing,Tensile testing,Ultrasonic NDT,Radiographic NDT,Eddy-current NDT,Visual inspection'], ['Robotics and electronics', 'Motion control,Embedded systems,Automation,IoT control']];
+$('#sk').innerHTML = SK.map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + v.split(',').map(s => '<span>' + s + '</span>').join('') + '</dd></div>').join('');
+
+/* ---------- Compliant / rigid four-bar viewport ---------- */
+const BANDS = ['#2f5bff', '#1fa8e0', '#20c09a', '#e6cf1c', '#ff9a1f', '#ff3d1f']; // 0–2.4 % in 0.4 % steps
+const LK_HTML = '<div class="tbar"><div class="ttl"><b>Four-bar linkage</b> · drag the part, or use the slider</div><div class="seg"><button data-m="rigid" aria-pressed="false">Rigid, pinned</button><button data-m="flex" aria-pressed="true">Compliant, one piece</button></div></div>' +
+  '<canvas aria-label="Four-bar linkage simulation. Drag to drive the input link."></canvas>' +
+  '<div class="ctl"><button class="pp">Pause</button><input type="range" min="0" max="1000" value="500" aria-label="Input angle"><span class="mono th">θ = 0°</span></div>' +
+  '<div class="ro"><div><small>Input angle</small><b class="r-th">0°</b></div><div><small>Pen point P, mm</small><b class="r-p">0, 0</b></div><div><small>Peak strain (est.)</small><b class="r-e">0.00 %</b><div class="legend">' + BANDS.map(c => '<span style="background:' + c + '"></span>').join('') + '</div><small>0 → 2.4 %</small></div><div><small>Strain by joint</small><div class="bars">' + 'ABCD'.split('').map(j => '<i>' + j + '<s><u data-j="' + j + '"></u></s></i>').join('') + '</div></div></div>';
+
+const L = {a: 1, b: 3.1, c: 2.5, d: 3, u: 1.55, v: 1.25, mm: 20}; // model units; 1 unit = 20 mm
+const TH0 = 0.6, ARC = 0.62, K = 3.4; // compliant rest angle, half-arc (rad), % strain per rad of flexure bend
+function solve(q) {
+  const Bx = L.a * Math.cos(q), By = L.a * Math.sin(q), dx = L.d - Bx, dy = -By, r = Math.hypot(dx, dy);
+  const k = (L.b * L.b - L.c * L.c + r * r) / (2 * r), h = Math.sqrt(Math.max(0, L.b * L.b - k * k)), ex = dx / r, ey = dy / r;
+  const Cx = Bx + k * ex - h * ey, Cy = By + k * ey + h * ex, bx = (Cx - Bx) / L.b, by = (Cy - By) / L.b;
+  return {A: [0, 0], B: [Bx, By], C: [Cx, Cy], D: [L.d, 0], P: [Bx + L.u * bx - L.v * by, By + L.u * by + L.v * bx]};
+}
+const ang = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]);
+const add = (p, d, s) => [p[0] + d[0] * s, p[1] + d[1] * s];
+const dir = a => [Math.cos(a), Math.sin(a)];
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+const R0 = solve(TH0), A0 = {c: ang(R0.A, R0.B), k: ang(R0.B, R0.C), r: ang(R0.D, R0.C)};
+
+const sims = [];
+function Linkage(root) {
+  root.innerHTML = LK_HTML;
+  const cv = $('canvas', root), ctx = cv.getContext('2d'), rng = $('input', root), pp = $('.pp', root);
+  const out = {th: $('.r-th', root), p: $('.r-p', root), e: $('.r-e', root), t: $('.th', root), j: Object.fromEntries('ABCD'.split('').map(j => [j, $('[data-j="' + j + '"]', root)]))};
+  let mode = 'flex', play = !reduce, th = TH0, t = 0, drag = false, W = 0, H = 0, S = 1, ox = 0, oy = 0, trail = [], hover = null;
+  function fit() {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    W = r.width; H = r.height; if (!W) return;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let x0 = -0.7, x1 = L.d + 0.7, y0 = -1.05, y1 = 0;
+    for (let i = 0; i < 120; i++) { const s = solve(i / 120 * 6.2832); [s.B, s.C, s.P].forEach(q => { x0 = Math.min(x0, q[0] - .2); x1 = Math.max(x1, q[0] + .2); y1 = Math.max(y1, q[1] + .25); }); }
+    S = Math.min((W - 40) / (x1 - x0), (H - 50) / (y1 - y0));
+    ox = (W - (x1 - x0) * S) / 2 - x0 * S; oy = 30 + y1 * S + ((H - 50) - (y1 - y0) * S) / 2; trail = [];
+  }
+  const ro = new ResizeObserver(fit); ro.observe(cv);
+  const X = p => ox + p[0] * S, Y = p => oy - p[1] * S;
+  function poly(pts, fill, stroke, lw) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p))); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); } }
+  function bar(p, q, w, fill) { const a = ang(p, q), n = [-Math.sin(a), Math.cos(a)]; poly([add(p, n, w), add(q, n, w), add(q, n, -w), add(p, n, -w)], fill, '#0b0b0d', 1.5); }
+  function band(e) { return BANDS[Math.min(5, Math.floor(Math.abs(e) / 0.4))]; }
+  function flexure(p, dp, q, dq, e) { // p end (tangent dp), q start (tangent dq)
+    const l = Math.hypot(q[0] - p[0], q[1] - p[1]) / 2.6;
+    const c1 = add(p, dp, l), c2 = add(q, dq, -l);
+    ctx.lineCap = 'butt';
+    ctx.beginPath(); ctx.moveTo(X(p), Y(p)); ctx.bezierCurveTo(X(c1), Y(c1), X(c2), Y(c2), X(q), Y(q));
+    ctx.strokeStyle = '#0b0b0d'; ctx.lineWidth = Math.max(6, S * .085); ctx.stroke();
+    ctx.strokeStyle = band(e); ctx.lineWidth = Math.max(3.5, S * .05); ctx.stroke();
+  }
+  function grid() {
+    ctx.fillStyle = '#17181b'; ctx.fillRect(0, 0, W, H);
+    const g = S / 4; ctx.lineWidth = 1;
+    for (let x = ((ox % g) + g) % g, i = 0; x < W; x += g, i++) { ctx.strokeStyle = Math.round((x - ox) / g) % 4 === 0 ? '#2a2c31' : '#1e2024'; ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, 0); ctx.lineTo(Math.round(x) + .5, H); ctx.stroke(); }
+    for (let y = ((oy % g) + g) % g; y < H; y += g) { ctx.strokeStyle = Math.round((y - oy) / g) % 4 === 0 ? '#2a2c31' : '#1e2024'; ctx.beginPath(); ctx.moveTo(0, Math.round(y) + .5); ctx.lineTo(W, Math.round(y) + .5); ctx.stroke(); }
+  }
+  function draw() {
+    if (!W) return;
+    const s = solve(th), PLA = '#ecebe6', lf = 0.42, w = 0.12;
+    grid();
+    // reference path over the mode's input range
+    ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(255,79,0,.45)'; ctx.lineWidth = 1.5; ctx.beginPath();
+    const lo = mode === 'flex' ? TH0 - ARC : 0, hi = mode === 'flex' ? TH0 + ARC : 6.2832;
+    for (let i = 0; i <= 140; i++) { const P = solve(lo + (hi - lo) * i / 140).P; i ? ctx.lineTo(X(P), Y(P)) : ctx.moveTo(X(P), Y(P)); }
+    ctx.stroke(); ctx.setLineDash([]);
+    trail.push(s.P); if (trail.length > 260) trail.shift();
+    ctx.strokeStyle = '#ff4f00'; ctx.lineWidth = 3; ctx.beginPath(); trail.forEach((P, i) => i ? ctx.lineTo(X(P), Y(P)) : ctx.moveTo(X(P), Y(P))); ctx.stroke();
+
+    const ac = ang(s.A, s.B), ak = ang(s.B, s.C), ar = ang(s.D, s.C);
+    const eps = {A: K * wrap(ac - A0.c), B: K * wrap((ak - ac) - (A0.k - A0.c)), C: K * wrap((ar - ak) - (A0.r - A0.k)), D: K * wrap(ar - A0.r)};
+    // base slab, one piece with the ground anchors
+    const by = -0.62;
+    poly([[-0.62, by], [L.d + 0.62, by], [L.d + 0.62, by - 0.34], [-0.62, by - 0.34]], PLA, '#0b0b0d');
+    for (let i = 0; i < 9; i++) { const x = -0.5 + i * (L.d + 1) / 8.6; poly([[x, by - 0.34], [x + .06, by - 0.34], [x - .06, by - .46], [x - .12, by - .46]], '#3a3b40'); }
+    if (mode === 'flex') {
+      const dA = dir(A0.c), dD = dir(A0.r), nA = [-dA[1], dA[0]], nD = [-dD[1], dD[0]];
+      const a0 = add(s.A, dA, -lf / 2), d0 = add(s.D, dD, -lf / 2);
+      poly([[-0.26, by], [0.26, by], add(a0, nA, -w * 1.3), add(a0, nA, w * 1.3)], PLA, '#0b0b0d');
+      poly([[L.d - 0.26, by], [L.d + 0.26, by], add(d0, nD, w * 1.3), add(d0, nD, -w * 1.3)], PLA, '#0b0b0d');
+      // ghost rigid skeleton
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(236,235,230,.28)'; ctx.lineWidth = 1;
+      ctx.beginPath(); [s.A, s.B, s.C, s.D].forEach((p, i) => i ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p))); ctx.stroke(); ctx.setLineDash([]);
+      const uc = dir(ac), uk = dir(ak), ur = dir(ar);
+      const c0 = add(s.A, uc, lf / 2), c1 = add(s.B, uc, -lf / 2), k0 = add(s.B, uk, lf / 2), k1 = add(s.C, uk, -lf / 2), r0 = add(s.D, ur, lf / 2), r1 = add(s.C, ur, -lf / 2);
+      bar(c0, c1, w, PLA); bar(r0, r1, w, PLA);
+      const nk = [-uk[1], uk[0]], cen = [(s.B[0] + s.C[0] + s.P[0]) / 3, (s.B[1] + s.C[1] + s.P[1]) / 3];
+      const pd = [s.P[0] - cen[0], s.P[1] - cen[1]], pl = Math.hypot(...pd), pe = add(s.P, [pd[0] / pl, pd[1] / pl], .2);
+      poly([add(k0, nk, -w), add(k1, nk, -w), add(k1, nk, w), pe, add(k0, nk, w)], PLA, '#0b0b0d');
+      const ce = [(k0[0] + k1[0] + pe[0]) / 3, (k0[1] + k1[1] + pe[1]) / 3], sh = q => [ce[0] + (q[0] - ce[0]) * .42, ce[1] + (q[1] - ce[1]) * .42];
+      poly([sh(k0), sh(k1), sh(pe)], '#17181b', '#0b0b0d');
+      flexure(a0, dA, c0, uc, eps.A); flexure(c1, uc, k0, uk, eps.B); flexure(k1, uk, r1, [-ur[0], -ur[1]], eps.C); flexure(d0, dD, r0, ur, eps.D);
+    } else {
+      poly([[-0.2, by], [0.2, by], [0.12, -0.12], [-0.12, -0.12]], '#9c9a94', '#0b0b0d');
+      poly([[L.d - 0.2, by], [L.d + 0.2, by], [L.d + 0.12, -0.12], [L.d - 0.12, -0.12]], '#9c9a94', '#0b0b0d');
+      bar(s.A, s.B, w, '#c9c7c0'); bar(s.D, s.C, w, '#c9c7c0');
+      const ak2 = ang(s.B, s.C), nk = [-Math.sin(ak2), Math.cos(ak2)];
+      const cen = [(s.B[0] + s.C[0] + s.P[0]) / 3, (s.B[1] + s.C[1] + s.P[1]) / 3], pd = [s.P[0] - cen[0], s.P[1] - cen[1]], pl = Math.hypot(...pd);
+      poly([add(s.B, nk, -w), add(s.C, nk, -w), add(s.C, nk, w), add(s.P, [pd[0] / pl, pd[1] / pl], .2), add(s.B, nk, w)], '#c9c7c0', '#0b0b0d');
+      [s.A, s.B, s.C, s.D].forEach(p => { ctx.beginPath(); ctx.arc(X(p), Y(p), Math.max(5, S * .07), 0, 6.2832); ctx.fillStyle = '#17181b'; ctx.fill(); ctx.strokeStyle = '#ecebe6'; ctx.lineWidth = 2.5; ctx.stroke(); });
+    }
+    // pen hole at P
+    const hs = Math.max(5, S * .06); ctx.fillStyle = '#17181b'; ctx.fillRect(X(s.P) - hs, Y(s.P) - hs, hs * 2, hs * 2);
+    ctx.strokeStyle = '#ff4f00'; ctx.lineWidth = 2; ctx.strokeRect(X(s.P) - hs - 4, Y(s.P) - hs - 4, hs * 2 + 8, hs * 2 + 8);
+    // annotations
+    ctx.font = '12px "IBM Plex Mono", monospace'; ctx.fillStyle = '#a9a79f';
+    ctx.fillText('A', X(s.A) - 24, Y(s.A) + 4); ctx.fillText('D', X(s.D) + 16, Y(s.D) + 4);
+    ctx.fillText('B', X(s.B) - 18, Y(s.B) - 10); ctx.fillText('C', X(s.C) + 12, Y(s.C) - 10);
+    ctx.fillStyle = '#ff4f00'; ctx.fillText('P', X(s.P) + hs + 10, Y(s.P) - hs - 6);
+    // scale bar: 1 unit = 20 mm
+    const sx = 16, sy = H - 16; ctx.fillStyle = '#ecebe6'; ctx.fillRect(sx, sy - 4, S, 4); ctx.fillRect(sx, sy - 10, 2, 10); ctx.fillRect(sx + S - 2, sy - 10, 2, 10);
+    ctx.fillStyle = '#a9a79f'; ctx.fillText('20 mm', sx + S + 8, sy);
+    ctx.fillText(mode === 'flex' ? 'monolithic PLA, 4 flexures' : 'pinned, 4 revolute joints', 16, 22);
+    if (hover) { ctx.strokeStyle = 'rgba(236,235,230,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hover[0] + .5, 0); ctx.lineTo(hover[0] + .5, H); ctx.moveTo(0, hover[1] + .5); ctx.lineTo(W, hover[1] + .5); ctx.stroke(); }
+    // readouts
+    const deg = Math.round(((th * 180 / Math.PI) % 360 + 360) % 360);
+    out.th.textContent = deg + '°'; out.t.textContent = 'θ = ' + deg + '°';
+    out.p.textContent = (s.P[0] * L.mm).toFixed(1) + ', ' + (s.P[1] * L.mm).toFixed(1);
+    if (mode === 'flex') {
+      const m = Math.max(...Object.values(eps).map(Math.abs)); out.e.textContent = m.toFixed(2) + ' %'; out.e.style.color = band(m);
+      for (const j in eps) { const e = Math.abs(eps[j]); out.j[j].style.width = Math.min(100, e / 2.4 * 100) + '%'; out.j[j].style.background = band(e); }
+    } else { out.e.textContent = 'n/a, pins'; out.e.style.color = '#a9a79f'; for (const j in out.j) out.j[j].style.width = '0%'; }
+  }
+  function step() {
+    if (play && !drag) { t += 0.016; th = mode === 'flex' ? TH0 + ARC * Math.sin(t * 1.5) : th + 0.02; syncRange(); }
+    draw();
+  }
+  function syncRange() { rng.value = mode === 'flex' ? Math.round(((th - (TH0 - ARC)) / (2 * ARC)) * 1000) : Math.round((((th % 6.2832) + 6.2832) % 6.2832) / 6.2832 * 1000); }
+  rng.addEventListener('input', () => { const v = rng.value / 1000; th = mode === 'flex' ? TH0 - ARC + v * 2 * ARC : v * 6.2832; play = false; pp.textContent = 'Play'; draw(); });
+  pp.addEventListener('click', () => { play = !play; pp.textContent = play ? 'Pause' : 'Play'; });
+  if (!play) pp.textContent = 'Play';
+  $$('.seg button', root).forEach(b => b.addEventListener('click', () => {
+    mode = b.dataset.m; $$('.seg button', root).forEach(x => x.setAttribute('aria-pressed', x === b)); trail = []; t = 0;
+    if (mode === 'flex') th = Math.max(TH0 - ARC, Math.min(TH0 + ARC, wrap(th))); syncRange(); draw();
+  }));
+  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  function steer(e) { const p = pt(e); let q = Math.atan2(oy - p[1], p[0] - ox); if (mode === 'flex') q = Math.max(TH0 - ARC, Math.min(TH0 + ARC, q)); th = q; syncRange(); }
+  cv.addEventListener('pointerdown', e => { drag = true; cv.setPointerCapture(e.pointerId); steer(e); draw(); });
+  cv.addEventListener('pointermove', e => { hover = pt(e); if (drag) steer(e); if (!play || drag) draw(); });
+  cv.addEventListener('pointerup', () => { drag = false; });
+  cv.addEventListener('pointerleave', () => { hover = null; if (!play) draw(); });
+  fit(); draw();
+  return {el: root, step, fit};
+}
+$$('[data-linkage]').forEach(el => sims.push(Linkage(el)));
+
+/* ---------- CoreXY ---------- */
+function CoreXY(root) {
+  const cv = $('canvas', root), ctx = cv.getContext('2d'), btn = $('#xyPlay');
+  let W = 0, H = 0, play = !reduce, s = 0, done = [];
+  // toolpath: letters M R in a 250 × 250 mm field
+  const M = [[40, 70], [40, 180], [80, 120], [120, 180], [120, 70]], Rr = [[150, 70], [150, 180], [195, 180], [210, 165], [210, 140], [195, 125], [150, 125], [210, 70]];
+  const path = [[20, 20], ...M, [150, 70], ...Rr, [230, 20], [20, 20]];
+  const seg = []; let tot = 0; for (let i = 1; i < path.length; i++) { const l = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); seg.push(l); tot += l; }
+  const drawPen = i => !(i === 0 || i === M.length || i === path.length - 2 || i === path.length - 1 ) ;
+  function fit() { const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; if (!W) return; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  const ro = new ResizeObserver(fit); ro.observe(cv);
+  function at(d) { let i = 0; while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; } const a = path[i], b = path[i + 1], f = Math.min(1, d / seg[i]); return {p: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], i}; }
+  function draw() {
+    if (!W) return;
+    ctx.fillStyle = '#17181b'; ctx.fillRect(0, 0, W, H);
+    const sc = Math.min((W - 80) / 290, (H - 70) / 290), fx = (W - 290 * sc) / 2, fy = 26 + (H - 70 - 290 * sc) / 2;
+    const X = x => fx + (20 + x) * sc, Y = y => fy + (270 - y) * sc;
+    const {p, i: si} = at(s);
+    // bed grid
+    ctx.strokeStyle = '#22242a'; ctx.lineWidth = 1;
+    for (let g = 0; g <= 250; g += 25) { ctx.beginPath(); ctx.moveTo(X(g), Y(0)); ctx.lineTo(X(g), Y(250)); ctx.moveTo(X(0), Y(g)); ctx.lineTo(X(250), Y(g)); ctx.stroke(); }
+    // finished toolpath
+    ctx.strokeStyle = '#ff4f00'; ctx.lineWidth = 3; ctx.lineJoin = 'miter';
+    let acc = 0; ctx.beginPath(); let pen = false;
+    for (let i = 0; i < seg.length; i++) {
+      const a = path[i], b = path[i + 1]; const end = Math.min(seg[i], s - acc); if (end <= 0) break;
+      if (drawPen(i)) { if (!pen) { ctx.moveTo(X(a[0]), Y(a[1])); pen = true; } const f = end / seg[i]; ctx.lineTo(X(a[0] + (b[0] - a[0]) * f), Y(a[1] + (b[1] - a[1]) * f)); } else pen = false;
+      acc += seg[i];
+    }
+    ctx.stroke();
+    // frame
+    const L0 = -20, R0 = 270, T0 = 270, B0 = -20;
+    ctx.strokeStyle = '#ecebe6'; ctx.lineWidth = 3; ctx.strokeRect(X(L0), Y(T0), (R0 - L0) * sc, (T0 - B0) * sc);
+    // belts (schematic): A from top-left motor, B from top-right motor, crossing at the carriage
+    const gy = p[1], cx = p[0];
+    const TL = [L0 + 8, T0 - 8], TR = [R0 - 8, T0 - 8], BL = [L0 + 8, B0 + 8], BR = [R0 - 8, B0 + 8];
+    function belt(pts, col) { ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1]))); ctx.stroke(); }
+    belt([TL, [L0 + 8, gy + 6], [cx - 10, gy + 6], [cx + 10, gy - 6], [R0 - 8, gy - 6], BR, BL, TL], '#ecebe6');
+    belt([TR, [R0 - 8, gy + 6], [cx + 10, gy + 6], [cx - 10, gy - 6], [L0 + 8, gy - 6], BL], '#ff9a1f');
+    belt([BL, BR, TR], 'rgba(255,154,31,.0)');
+    // gantry
+    ctx.fillStyle = '#3a3b40'; ctx.fillRect(X(L0 + 14), Y(gy + 6), (R0 - L0 - 28) * sc, 12 * sc);
+    ctx.fillStyle = '#ecebe6'; ctx.fillRect(X(L0 + 4), Y(gy + 10), 14 * sc, 20 * sc); ctx.fillRect(X(R0 - 18), Y(gy + 10), 14 * sc, 20 * sc);
+    // carriage + tool
+    ctx.fillStyle = '#ecebe6'; ctx.fillRect(X(cx - 14), Y(gy + 14), 28 * sc, 28 * sc);
+    ctx.fillStyle = '#17181b'; ctx.fillRect(X(cx - 5), Y(gy + 5), 10 * sc, 10 * sc);
+    ctx.fillStyle = '#ff4f00'; ctx.fillRect(X(cx) - 3, Y(gy) - 3, 6, 6);
+    // motors with rotating index
+    const mA = cx + gy, mB = cx - gy;
+    [[TL, mA, 'A'], [TR, mB, 'B']].forEach(([q, v, n]) => {
+      const x = X(q[0]), y = Y(q[1]), r = 16 * sc;
+      ctx.fillStyle = '#ecebe6'; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      ctx.strokeStyle = '#17181b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); const a = v / 12; ctx.lineTo(x + Math.cos(a) * r * .85, y + Math.sin(a) * r * .85); ctx.stroke();
+      ctx.fillStyle = '#a9a79f'; ctx.font = '12px "IBM Plex Mono", monospace'; ctx.fillText('motor ' + n, n === 'A' ? x - r : x - r - 18, y - r - 8);
+    });
+    [BL, BR].forEach(q => { ctx.beginPath(); ctx.arc(X(q[0]), Y(q[1]), 7 * sc, 0, 6.2832); ctx.strokeStyle = '#ecebe6'; ctx.lineWidth = 2; ctx.stroke(); });
+    $('#xyX').textContent = cx.toFixed(1); $('#xyY').textContent = gy.toFixed(1);
+    $('#xyA').textContent = (cx + gy).toFixed(1); $('#xyB').textContent = (cx - gy).toFixed(1);
+  }
+  function step() { if (play) { s += 2.2; if (s > tot + 120) s = 0; } draw(); }
+  btn.addEventListener('click', () => { play = !play; btn.textContent = play ? 'Running' : 'Paused'; btn.setAttribute('aria-pressed', play); });
+  if (!play) { s = tot; btn.textContent = 'Paused'; btn.setAttribute('aria-pressed', 'false'); }
+  fit();
+  return {el: root, step, fit};
+}
+sims.push(CoreXY($('#xy')));
+
+/* ---------- LIBS spectrum stages ---------- */
+function Spectrum(root) {
+  const cv = $('canvas', root), ctx = cv.getContext('2d');
+  const LINES = [['Mg', 285.2, .55], ['Si', 288.2, .35], ['Al', 309.3, .4], ['Cu', 324.8, .7], ['Cu', 327.4, .45], ['Ca', 393.4, 1], ['Ca', 396.8, .8], ['Fe', 404.6, .5], ['Fe', 438.4, .3]];
+  const N = 560, x0 = 260, x1 = 460; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const xs = Array.from({length: N}, (_, i) => x0 + (x1 - x0) * i / (N - 1));
+  const lines = xs.map(x => LINES.reduce((a, [, c, h]) => a + h / (1 + ((x - c) / 0.55) ** 2), 0));
+  const base = xs.map(x => 0.32 * Math.exp(-(((x - 370) / 95) ** 2)) + 0.06);
+  const noise = xs.map(() => (rnd() - .5) * 0.07);
+  const ST = [xs.map((_, i) => lines[i] + base[i] + noise[i]), xs.map((_, i) => lines[i] + noise[i] * .9), xs.map((_, i) => lines[i] + noise[i] * .25)];
+  const TXT = ['Raw spectrum straight off the spectrometer: noise, a broad continuum, and emission lines on top.', 'Continuum baseline estimated and subtracted, so every peak sits on zero.', 'Noise smoothed, peaks found automatically and matched to known emission lines.', 'Peak areas grouped by element for quantification (relative, illustrative).'];
+  let stage = 0, from = ST[0], cur = ST[0].slice(), k = 1, W = 0, H = 0;
+  function fit() { const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; if (!W) return; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw(); }
+  const ro = new ResizeObserver(fit); ro.observe(cv);
+  function draw() {
+    if (!W) return;
+    ctx.fillStyle = '#17181b'; ctx.fillRect(0, 0, W, H);
+    const pl = 54, pr = 20, pt = 24, pb = 40, X = x => pl + (x - x0) / (x1 - x0) * (W - pl - pr), Y = v => H - pb - v / 1.45 * (H - pt - pb);
+    ctx.font = '12px "IBM Plex Mono", monospace'; ctx.fillStyle = '#8f8d86'; ctx.strokeStyle = '#26282d'; ctx.lineWidth = 1;
+    for (let x = 280; x <= 460; x += 20) { ctx.beginPath(); ctx.moveTo(X(x) + .5, pt); ctx.lineTo(X(x) + .5, H - pb); ctx.stroke(); ctx.fillText(x, X(x) - 12, H - pb + 18); }
+    ctx.fillText('wavelength, nm', W - pr - 110, H - 6); ctx.save(); ctx.translate(18, pt + 120); ctx.rotate(-Math.PI / 2); ctx.fillText('intensity, a.u.', 0, 0); ctx.restore();
+    ctx.strokeStyle = '#ecebe6'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, H - pb); ctx.lineTo(W - pr, H - pb); ctx.stroke();
+    if (stage < 3 || k < 1) {
+      if (stage === 0) { ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(255,154,31,.8)'; ctx.beginPath(); base.forEach((v, i) => i ? ctx.lineTo(X(xs[i]), Y(v)) : ctx.moveTo(X(xs[i]), Y(v))); ctx.stroke(); ctx.setLineDash([]); }
+      ctx.strokeStyle = '#ecebe6'; ctx.lineWidth = 1.5; ctx.beginPath(); cur.forEach((v, i) => i ? ctx.lineTo(X(xs[i]), Y(v)) : ctx.moveTo(X(xs[i]), Y(v))); ctx.stroke();
+      if (stage === 2) LINES.forEach(([el, c, h], j) => { const x = X(c), y = Y(h + .02); ctx.fillStyle = '#ff4f00'; ctx.fillRect(x - 4, y - 14, 8, 8); ctx.fillStyle = '#ecebe6'; ctx.fillText(el + ' ' + c, x - 22, y - 22 - (j % 2) * 14); });
+    } else {
+      const el = {}; LINES.forEach(([e, , h]) => el[e] = (el[e] || 0) + h); const ks = Object.keys(el), mx = Math.max(...Object.values(el));
+      const bw = (W - pl - pr) / ks.length;
+      ks.forEach((e, i) => { const v = el[e] / mx, x = pl + i * bw + bw * .18, y = Y(v * 1.25); ctx.fillStyle = i % 2 ? '#ecebe6' : '#ff4f00'; ctx.fillRect(x, y, bw * .64, H - pb - y); ctx.fillStyle = '#ecebe6'; ctx.font = '600 16px "IBM Plex Mono", monospace'; ctx.fillText(e, x, y - 10); });
+    }
+  }
+  let raf = 0;
+  function go(n) {
+    stage = n; $('#spT').textContent = TXT[n]; $$('#spSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === n));
+    if (n === 3) { k = 1; draw(); return; }
+    from = cur.slice(); k = 0; const to = ST[n]; cancelAnimationFrame(raf);
+    const anim = () => { k = Math.min(1, k + (reduce ? 1 : .06)); const e = 1 - (1 - k) ** 3; cur = from.map((v, i) => v + (to[i] - v) * e); draw(); if (k < 1) raf = requestAnimationFrame(anim); };
+    anim();
+  }
+  $$('#spSeg button').forEach(b => b.addEventListener('click', () => go(+b.dataset.s)));
+  fit();
+  return {el: root, step: () => {}, fit};
+}
+sims.push(Spectrum($('#sp')));
+
+/* ---------- MeRa packet ---------- */
+const flowBoxes = $$('#flow div'); let fi = 0;
+function flowTick() {
+  const pk = $('#pk'); if (!pk || !flowBoxes.length || $('[data-page="mera"]').hidden) return;
+  flowBoxes.forEach((b, i) => b.classList.toggle('on', i === fi && i < flowBoxes.length - 1));
+  const b = flowBoxes[fi]; pk.style.left = (b.offsetLeft + b.offsetWidth / 2 - 6) + 'px'; pk.style.top = (b.offsetTop - 14) + 'px'; pk.style.marginTop = '0';
+  fi = (fi + 1) % flowBoxes.length;
+}
+setInterval(flowTick, reduce ? 999999 : 900);
+
+/* ---------- Main loop: only visible viewports animate ---------- */
+function loop() { sims.forEach(s => { if (s.el.offsetParent !== null) s.step(); }); if (!reduce) requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+
+/* ---------- Publications ---------- */
+const pubs = $$('#pl li');
+pubs.forEach(li => { const b = $('button.t', li); b.addEventListener('click', () => { const o = li.classList.toggle('open'); b.setAttribute('aria-expanded', o); $('.pm', li).textContent = o ? '−' : '+'; }); });
+$$('#fl button').forEach(btn => btn.addEventListener('click', () => {
+  $$('#fl button').forEach(x => x.setAttribute('aria-pressed', x === btn));
+  pubs.forEach(li => li.hidden = !(btn.dataset.f === 'all' || li.dataset.k.split(' ').includes(btn.dataset.f)));
+}));
+const peek = $('#peek');
+if (matchMedia('(pointer:fine)').matches) pubs.forEach(li => {
+  const t = $('button.t', li);
+  t.addEventListener('mouseenter', () => { $('#peekV').textContent = li.dataset.v; $('#peekD').textContent = li.dataset.d; peek.classList.add('on'); });
+  t.addEventListener('mouseleave', () => peek.classList.remove('on'));
+  t.addEventListener('mousemove', e => { peek.style.left = e.clientX + 'px'; peek.style.top = e.clientY + 'px'; });
+});
+
+/* ---------- Home rail arrows ---------- */
+const rail = $('#rail');
+$('#prev').addEventListener('click', () => rail.scrollBy({left: -rail.clientWidth * .8, behavior: reduce ? 'auto' : 'smooth'}));
+$('#next').addEventListener('click', () => rail.scrollBy({left: rail.clientWidth * .8, behavior: reduce ? 'auto' : 'smooth'}));
+rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight') $('#next').click(); if (e.key === 'ArrowLeft') $('#prev').click(); });
+
+/* ---------- Ticker: duplicate for a seamless loop ---------- */
+const tk = $('#tk'); tk.innerHTML += tk.innerHTML;
+
+/* ---------- Router with wipe ---------- */
+const NAMES = {home: 'Home', projects: 'Projects', research: 'Research', publications: 'Publications', about: 'About', cmtool: 'cmtool', cnc: 'CNC machine', libs: 'LIBS pipeline', mera: 'MeRa'};
+const wipe = $('#wipe'), menu = $('#menu'), burger = $('#burger');
+let current = null;
+function show(id) {
+  $$('[data-page]').forEach(p => p.hidden = p.dataset.page !== id);
+  const sect = ['cmtool', 'cnc', 'libs', 'mera'].includes(id) ? 'projects' : id;
+  $$('#nav a[data-go]').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + sect));
+  $('#sheetName').textContent = NAMES[id];
+  document.title = id === 'home' ? 'Megh Raval' : NAMES[id] + ' · Megh Raval';
+  window.scrollTo(0, 0); current = id;
+  requestAnimationFrame(() => sims.forEach(s => s.fit()));
+  if (id === 'mera') { fi = 0; flowTick(); }
+}
+function route(animate) {
+  const id = (location.hash || '#home').slice(1);
+  const target = NAMES[id] ? id : 'home';
+  if (target === current) return;
+  if (!animate || reduce || current === null) { show(target); return; }
+  $('#wipeT').textContent = NAMES[target];
+  wipe.style.visibility = 'visible'; peek.classList.remove('on');
+  wipe.animate([{transform: 'translateY(101%)'}, {transform: 'translateY(0)'}], {duration: 380, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards'}).onfinish = () => {
+    show(target);
+    wipe.animate([{transform: 'translateY(0)'}, {transform: 'translateY(-101%)'}], {duration: 420, delay: 120, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards'}).onfinish = () => { wipe.style.visibility = 'hidden'; };
+  };
+}
+addEventListener('hashchange', () => route(true));
+function closeMenu() { menu.classList.remove('open'); menu.setAttribute('aria-hidden', 'true'); burger.setAttribute('aria-expanded', 'false'); }
+burger.addEventListener('click', () => { menu.classList.add('open'); menu.setAttribute('aria-hidden', 'false'); burger.setAttribute('aria-expanded', 'true'); });
+$('#menuX').addEventListener('click', closeMenu);
+document.addEventListener('click', e => { const a = e.target.closest('a[data-go]'); if (a) { closeMenu(); if (a.getAttribute('href') === location.hash || (a.getAttribute('href') === '#home' && !location.hash)) { e.preventDefault(); window.scrollTo({top: 0, behavior: reduce ? 'auto' : 'smooth'}); } } });
+route(false);
+
+/* ---------- Cursor ---------- */
+const cur = $('#cur');
+if (matchMedia('(pointer:fine)').matches && !reduce) {
+  let mx = -99, my = -99, cx = -99, cy = -99;
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; cur.classList.toggle('hot', !!e.target.closest('a,button,canvas,input')); });
+  (function f() { cx += (mx - cx) * .25; cy += (my - cy) * .25; cur.style.left = cx + 'px'; cur.style.top = cy + 'px'; requestAnimationFrame(f); })();
+} else cur.remove();
+
+/* ---------- Copy email ---------- */
+const cp = $('#copy');
+cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText('meghraval306@gmail.com'); cp.textContent = 'Copied'; } catch (e) { cp.textContent = 'Select the address above'; } setTimeout(() => cp.textContent = 'Copy email', 1800); });
+}
+</script>
+</body>
+</html>
