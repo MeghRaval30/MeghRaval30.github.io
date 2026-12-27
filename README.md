@@ -1,7 +1,11 @@
 # meghraval30.github.io
 
-Personal website of Megh Raval, mechanical engineering student at PDEU, India.
+My personal website, live at https://meghraval30.github.io
 
-Live at https://meghraval30.github.io
+Plain HTML, CSS and JavaScript, no build step.
 
-One self-contained `index.html` (no build step) plus a one-page CV (`Megh_Raval_CV.pdf`). Pages are hash routes: `#projects`, `#cmtool`, `#cnc`, `#libs`, `#mera`, `#research`, `#publications`, `#about`.
+- `index.html`: all the pages and their text. Pages are hash routes: `#work`, `#cmtool`, `#cnc`, `#libs`, `#mera`, `#research`, `#publications`, `#about`
+- `scene.js`: draws the stepwell and the water, live on canvas
+- `site.js`: the demos, the moving shadows and the page changes
+- `style.css`, `fonts/`, `art/`: styles, typefaces (Kalnia and Alegreya, both SIL Open Font License), link preview and icon
+- `Megh_Raval_CV.pdf`: my one-page CV
