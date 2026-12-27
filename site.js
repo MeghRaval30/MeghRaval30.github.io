@@ -3,147 +3,37 @@
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const BANDS = ['#3f9f98', '#7fb58c', '#cfc67c', '#f0b84a', '#e97a24', '#d02c1f']; // 0–2.4 % in 0.4 % steps
-const LK_HTML = '<div class="tbar"><span>Drag it, or use the slider</span><div class="seg"><button data-m="rigid" aria-pressed="false">With pins</button><button data-m="flex" aria-pressed="true">In one piece</button></div></div>' +
-  '<canvas aria-label="Four-bar linkage simulation. Drag to drive the input link."></canvas>' +
-  '<div class="ctl"><button class="pp">Pause</button><input type="range" min="0" max="1000" value="500" aria-label="Input angle"><span class="th">θ = 0°</span></div>' +
-  '<div class="ro"><div><small>Input angle</small><b class="r-th">0°</b></div><div><small>Pen point P, mm</small><b class="r-p">0, 0</b></div><div><small>Peak strain, estimated</small><b class="r-e">0.00 %</b><div class="legend">' + BANDS.map(c => '<span style="background:' + c + '"></span>').join('') + '</div><small>0 to 2.4 %</small></div><div><small>Strain by joint</small><div class="bars">' + 'ABCD'.split('').map(j => '<i>' + j + '<s><u data-j="' + j + '"></u></s></i>').join('') + '</div></div></div>';
-
-const L = {a: 1, b: 3.1, c: 2.5, d: 3, u: 1.55, v: 1.25, mm: 20}; // model units; 1 unit = 20 mm
-const TH0 = 0.6, ARC = 0.62, K = 3.4; // compliant rest angle, half-arc (rad), % strain per rad of flexure bend
-function solve(q) {
-  const Bx = L.a * Math.cos(q), By = L.a * Math.sin(q), dx = L.d - Bx, dy = -By, r = Math.hypot(dx, dy);
-  const k = (L.b * L.b - L.c * L.c + r * r) / (2 * r), h = Math.sqrt(Math.max(0, L.b * L.b - k * k)), ex = dx / r, ey = dy / r;
-  const Cx = Bx + k * ex - h * ey, Cy = By + k * ey + h * ex, bx = (Cx - Bx) / L.b, by = (Cy - By) / L.b;
-  return {A: [0, 0], B: [Bx, By], C: [Cx, Cy], D: [L.d, 0], P: [Bx + L.u * bx - L.v * by, By + L.u * by + L.v * bx]};
-}
-const ang = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]);
-const add = (p, d, s) => [p[0] + d[0] * s, p[1] + d[1] * s];
-const dir = a => [Math.cos(a), Math.sin(a)];
-const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-const R0 = solve(TH0), A0 = {c: ang(R0.A, R0.B), k: ang(R0.B, R0.C), r: ang(R0.D, R0.C)};
-
+const band = e => BANDS[Math.min(5, Math.floor(Math.abs(e) / .2))];
 const sims = [];
-function Linkage(root) {
-  root.innerHTML = LK_HTML;
-  const cv = $('canvas', root), ctx = cv.getContext('2d'), rng = $('input', root), pp = $('.pp', root);
-  const out = {th: $('.r-th', root), p: $('.r-p', root), e: $('.r-e', root), t: $('.th', root), j: Object.fromEntries('ABCD'.split('').map(j => [j, $('[data-j="' + j + '"]', root)]))};
-  let mode = 'flex', play = !reduce, th = TH0, t = 0, drag = false, W = 0, H = 0, S = 1, ox = 0, oy = 0, trail = [], hover = null;
-  function fit() {
-    const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
-    W = r.width; H = r.height; if (!W) return;
-    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    let x0 = -0.7, x1 = L.d + 0.7, y0 = -1.05, y1 = 0;
-    for (let i = 0; i < 120; i++) { const s = solve(i / 120 * 6.2832); [s.B, s.C, s.P].forEach(q => { x0 = Math.min(x0, q[0] - .2); x1 = Math.max(x1, q[0] + .2); y1 = Math.max(y1, q[1] + .25); }); }
-    S = Math.min((W - 40) / (x1 - x0), (H - 50) / (y1 - y0));
-    ox = (W - (x1 - x0) * S) / 2 - x0 * S; oy = 30 + y1 * S + ((H - 50) - (y1 - y0) * S) / 2; trail = [];
-  }
-  const ro = new ResizeObserver(fit); ro.observe(cv);
-  const X = p => ox + p[0] * S, Y = p => oy - p[1] * S;
-  function poly(pts, fill, stroke, lw) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p))); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); } }
-  function bar(p, q, w, fill) { const a = ang(p, q), n = [-Math.sin(a), Math.cos(a)]; poly([add(p, n, w), add(q, n, w), add(q, n, -w), add(p, n, -w)], fill, '#04100f', 1.5); }
-  function band(e) { return BANDS[Math.min(5, Math.floor(Math.abs(e) / 0.4))]; }
-  function flexure(p, dp, q, dq, e) { // p end (tangent dp), q start (tangent dq)
-    const l = Math.hypot(q[0] - p[0], q[1] - p[1]) / 2.6;
-    const c1 = add(p, dp, l), c2 = add(q, dq, -l);
-    ctx.lineCap = 'butt';
-    ctx.beginPath(); ctx.moveTo(X(p), Y(p)); ctx.bezierCurveTo(X(c1), Y(c1), X(c2), Y(c2), X(q), Y(q));
-    ctx.strokeStyle = '#04100f'; ctx.lineWidth = Math.max(6, S * .085); ctx.stroke();
-    ctx.strokeStyle = band(e); ctx.lineWidth = Math.max(3.5, S * .05); ctx.stroke();
-  }
-  function grid() {
-    ctx.fillStyle = '#0b2425'; ctx.fillRect(0, 0, W, H);
-    const g = S / 4; ctx.lineWidth = 1;
-    for (let x = ((ox % g) + g) % g, i = 0; x < W; x += g, i++) { ctx.strokeStyle = Math.round((x - ox) / g) % 4 === 0 ? '#1c4546' : '#123335'; ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, 0); ctx.lineTo(Math.round(x) + .5, H); ctx.stroke(); }
-    for (let y = ((oy % g) + g) % g; y < H; y += g) { ctx.strokeStyle = Math.round((y - oy) / g) % 4 === 0 ? '#1c4546' : '#123335'; ctx.beginPath(); ctx.moveTo(0, Math.round(y) + .5); ctx.lineTo(W, Math.round(y) + .5); ctx.stroke(); }
-  }
-  function draw() {
-    if (!W) return;
-    const s = solve(th), PLA = '#f8e6c0', lf = 0.42, w = 0.12;
-    grid();
-    // reference path over the mode's input range
-    ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(240,160,60,.5)'; ctx.lineWidth = 1.5; ctx.beginPath();
-    const lo = mode === 'flex' ? TH0 - ARC : 0, hi = mode === 'flex' ? TH0 + ARC : 6.2832;
-    for (let i = 0; i <= 140; i++) { const P = solve(lo + (hi - lo) * i / 140).P; i ? ctx.lineTo(X(P), Y(P)) : ctx.moveTo(X(P), Y(P)); }
-    ctx.stroke(); ctx.setLineDash([]);
-    trail.push(s.P); if (trail.length > 260) trail.shift();
-    ctx.strokeStyle = '#f0a03c'; ctx.lineWidth = 3; ctx.beginPath(); trail.forEach((P, i) => i ? ctx.lineTo(X(P), Y(P)) : ctx.moveTo(X(P), Y(P))); ctx.stroke();
-
-    const ac = ang(s.A, s.B), ak = ang(s.B, s.C), ar = ang(s.D, s.C);
-    const eps = {A: K * wrap(ac - A0.c), B: K * wrap((ak - ac) - (A0.k - A0.c)), C: K * wrap((ar - ak) - (A0.r - A0.k)), D: K * wrap(ar - A0.r)};
-    // base slab, one piece with the ground anchors
-    const by = -0.62;
-    poly([[-0.62, by], [L.d + 0.62, by], [L.d + 0.62, by - 0.34], [-0.62, by - 0.34]], PLA, '#04100f');
-    for (let i = 0; i < 9; i++) { const x = -0.5 + i * (L.d + 1) / 8.6; poly([[x, by - 0.34], [x + .06, by - 0.34], [x - .06, by - .46], [x - .12, by - .46]], '#2f605c'); }
-    if (mode === 'flex') {
-      const dA = dir(A0.c), dD = dir(A0.r), nA = [-dA[1], dA[0]], nD = [-dD[1], dD[0]];
-      const a0 = add(s.A, dA, -lf / 2), d0 = add(s.D, dD, -lf / 2);
-      poly([[-0.26, by], [0.26, by], add(a0, nA, -w * 1.3), add(a0, nA, w * 1.3)], PLA, '#04100f');
-      poly([[L.d - 0.26, by], [L.d + 0.26, by], add(d0, nD, w * 1.3), add(d0, nD, -w * 1.3)], PLA, '#04100f');
-      // ghost rigid skeleton
-      ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(248,230,192,.28)'; ctx.lineWidth = 1;
-      ctx.beginPath(); [s.A, s.B, s.C, s.D].forEach((p, i) => i ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p))); ctx.stroke(); ctx.setLineDash([]);
-      const uc = dir(ac), uk = dir(ak), ur = dir(ar);
-      const c0 = add(s.A, uc, lf / 2), c1 = add(s.B, uc, -lf / 2), k0 = add(s.B, uk, lf / 2), k1 = add(s.C, uk, -lf / 2), r0 = add(s.D, ur, lf / 2), r1 = add(s.C, ur, -lf / 2);
-      bar(c0, c1, w, PLA); bar(r0, r1, w, PLA);
-      const nk = [-uk[1], uk[0]], cen = [(s.B[0] + s.C[0] + s.P[0]) / 3, (s.B[1] + s.C[1] + s.P[1]) / 3];
-      const pd = [s.P[0] - cen[0], s.P[1] - cen[1]], pl = Math.hypot(...pd), pe = add(s.P, [pd[0] / pl, pd[1] / pl], .2);
-      poly([add(k0, nk, -w), add(k1, nk, -w), add(k1, nk, w), pe, add(k0, nk, w)], PLA, '#04100f');
-      const ce = [(k0[0] + k1[0] + pe[0]) / 3, (k0[1] + k1[1] + pe[1]) / 3], sh = q => [ce[0] + (q[0] - ce[0]) * .42, ce[1] + (q[1] - ce[1]) * .42];
-      poly([sh(k0), sh(k1), sh(pe)], '#0b2425', '#04100f');
-      flexure(a0, dA, c0, uc, eps.A); flexure(c1, uc, k0, uk, eps.B); flexure(k1, uk, r1, [-ur[0], -ur[1]], eps.C); flexure(d0, dD, r0, ur, eps.D);
-    } else {
-      poly([[-0.2, by], [0.2, by], [0.12, -0.12], [-0.12, -0.12]], '#cdbd93', '#04100f');
-      poly([[L.d - 0.2, by], [L.d + 0.2, by], [L.d + 0.12, -0.12], [L.d - 0.12, -0.12]], '#cdbd93', '#04100f');
-      bar(s.A, s.B, w, '#dccb9f'); bar(s.D, s.C, w, '#dccb9f');
-      const ak2 = ang(s.B, s.C), nk = [-Math.sin(ak2), Math.cos(ak2)];
-      const cen = [(s.B[0] + s.C[0] + s.P[0]) / 3, (s.B[1] + s.C[1] + s.P[1]) / 3], pd = [s.P[0] - cen[0], s.P[1] - cen[1]], pl = Math.hypot(...pd);
-      poly([add(s.B, nk, -w), add(s.C, nk, -w), add(s.C, nk, w), add(s.P, [pd[0] / pl, pd[1] / pl], .2), add(s.B, nk, w)], '#dccb9f', '#04100f');
-      [s.A, s.B, s.C, s.D].forEach(p => { ctx.beginPath(); ctx.arc(X(p), Y(p), Math.max(5, S * .07), 0, 6.2832); ctx.fillStyle = '#0b2425'; ctx.fill(); ctx.strokeStyle = '#f8e6c0'; ctx.lineWidth = 2.5; ctx.stroke(); });
-    }
-    // pen hole at P
-    const hs = Math.max(5, S * .06); ctx.fillStyle = '#0b2425'; ctx.fillRect(X(s.P) - hs, Y(s.P) - hs, hs * 2, hs * 2);
-    ctx.strokeStyle = '#f0a03c'; ctx.lineWidth = 2; ctx.strokeRect(X(s.P) - hs - 4, Y(s.P) - hs - 4, hs * 2 + 8, hs * 2 + 8);
-    // annotations
-    ctx.font = '16px Alegreya, serif'; ctx.fillStyle = '#b9c6ad';
-    ctx.fillText('A', X(s.A) - 24, Y(s.A) + 4); ctx.fillText('D', X(s.D) + 16, Y(s.D) + 4);
-    ctx.fillText('B', X(s.B) - 18, Y(s.B) - 10); ctx.fillText('C', X(s.C) + 12, Y(s.C) - 10);
-    ctx.fillStyle = '#f0a03c'; ctx.fillText('P', X(s.P) + hs + 10, Y(s.P) - hs - 6);
-    // scale bar: 1 unit = 20 mm
-    const sx = 16, sy = H - 16; ctx.fillStyle = '#f8e6c0'; ctx.fillRect(sx, sy - 4, S, 4); ctx.fillRect(sx, sy - 10, 2, 10); ctx.fillRect(sx + S - 2, sy - 10, 2, 10);
-    ctx.fillStyle = '#b9c6ad'; ctx.fillText('20 mm', sx + S + 8, sy);
-    ctx.fillText(mode === 'flex' ? 'one piece, four flexures' : 'four pins', 16, 22);
-    if (hover) { ctx.strokeStyle = 'rgba(248,230,192,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hover[0] + .5, 0); ctx.lineTo(hover[0] + .5, H); ctx.moveTo(0, hover[1] + .5); ctx.lineTo(W, hover[1] + .5); ctx.stroke(); }
-    // readouts
-    const deg = Math.round(((th * 180 / Math.PI) % 360 + 360) % 360);
-    out.th.textContent = deg + '°'; out.t.textContent = 'θ = ' + deg + '°';
-    out.p.textContent = (s.P[0] * L.mm).toFixed(1) + ', ' + (s.P[1] * L.mm).toFixed(1);
-    if (mode === 'flex') {
-      const m = Math.max(...Object.values(eps).map(Math.abs)); out.e.textContent = m.toFixed(2) + ' %'; out.e.style.color = band(m);
-      for (const j in eps) { const e = Math.abs(eps[j]); out.j[j].style.width = Math.min(100, e / 2.4 * 100) + '%'; out.j[j].style.background = band(e); }
-    } else { out.e.textContent = 'none, it has pins'; out.e.style.color = '#b9c6ad'; for (const j in out.j) out.j[j].style.width = '0%'; }
-  }
-  function step() {
-    if (play && !drag) { t += 0.016; th = mode === 'flex' ? TH0 + ARC * Math.sin(t * 1.5) : th + 0.02; syncRange(); }
-    draw();
-  }
-  function syncRange() { rng.value = mode === 'flex' ? Math.round(((th - (TH0 - ARC)) / (2 * ARC)) * 1000) : Math.round((((th % 6.2832) + 6.2832) % 6.2832) / 6.2832 * 1000); }
-  rng.addEventListener('input', () => { const v = rng.value / 1000; th = mode === 'flex' ? TH0 - ARC + v * 2 * ARC : v * 6.2832; play = false; pp.textContent = 'Play'; draw(); });
-  pp.addEventListener('click', () => { play = !play; pp.textContent = play ? 'Pause' : 'Play'; });
+function Pliers(root) {
+  root.innerHTML = '<div class="tbar"><span>Squeeze the handles, or use the slider</span><div class="seg"><button data-m="rigid" aria-pressed="false">With pins</button><button data-m="flex" aria-pressed="true">In one piece</button></div></div>' +
+    '<canvas aria-label="Compliant pliers gripping a nut. Drag the handles to squeeze them."></canvas><div class="ctl"><button class="pp">Pause</button><input type="range" min="0" max="1000" value="0" aria-label="How far the handles are squeezed"><span class="th"></span></div>' +
+    '<div class="ro"><div><small>Handle turn, each side</small><b class="r-h"></b></div><div><small>Jaw gap</small><b class="r-g"></b></div><div><small>Peak strain, estimated</small><b class="r-e"></b><div class="legend">' + BANDS.map(c => '<span style="background:' + c + '"></span>').join('') + '</div><small>0 to 1.2 %</small></div><div><small>Strain by joint</small><div class="bars">' + 'ABCD'.split('').map(x => '<i>' + x + '<s><u data-j="' + x + '"></u></s></i>').join('') + '</div></div></div>';
+  const cv = $('canvas', root), c = cv.getContext('2d'), rng = $('input', root), pp = $('.pp', root), g = s => $(s, root);
+  let W = 0, H = 0, u = 1, wide = true, q = 0, t = 0, play = !reduce, drag = false, pins = false;
+  const pt = (x, y) => wide ? [W / 2 + (y - .45) * u, H / 2 + x * u] : [W / 2 + x * u, H / 2 - (y - .45) * u];
+  function fit() { const r = cv.getBoundingClientRect(), dp = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; if (!W) return; cv.width = W * dp; cv.height = H * dp; c.setTransform(dp, 0, 0, dp, 0, 0); wide = W > H * 1.15; u = wide ? Math.min(W / 5.7, H / 3.75) : Math.min(W / 3.75, H / 5.5); draw(); }
+  new ResizeObserver(fit).observe(cv);
+  function draw() { if (!W) return; c.fillStyle = '#0b2425'; c.fillRect(0, 0, W, H);
+    const st = u / 4; c.lineWidth = 1; for (let x = W / 2 % st; x < W; x += st) { c.strokeStyle = '#112f30'; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); } for (let y = H / 2 % st; y < H; y += st) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    // where the jaw tips travel
+    c.strokeStyle = 'rgba(240,160,60,.7)'; c.lineWidth = 2; c.setLineDash([3, 5]); for (const m of [1, -1]) { c.beginPath(); for (let i = 0; i <= 20; i++) { const p = plR([.36, 2.95], PL.D, plSolve(i / 20).jw), z = pt(p[0] * m, p[1]); i ? c.lineTo(...z) : c.moveTo(...z); } c.stroke(); } c.setLineDash([]);
+    const r = drawPliers(c, pt, u, q, {part: '#f8e6c0', line: '#04100f', band, bolt: '#f0a03c', boltIn: '#0b2425', pins, pin: '#0b2425'});
+    c.font = '16px Alegreya, serif'; c.fillStyle = '#b9c6ad'; [['A', [.72, -.24]], ['B', [.24, .62]], ['C', [1.16, 1.1]], ['D', [0, 1.8]]].forEach(([n, p]) => { const z = pt(...p); c.fillText(n, z[0] - 5, z[1] + 5); });
+    const sx = 16, sy = H - 14; c.fillStyle = '#f8e6c0'; c.fillRect(sx, sy - 4, u, 4); c.fillRect(sx, sy - 10, 2, 10); c.fillRect(sx + u - 2, sy - 10, 2, 10); c.fillStyle = '#b9c6ad'; c.fillText('20 mm', sx + u + 8, sy);
+    g('.r-h').textContent = (q * PL.OPEN * 180 / Math.PI).toFixed(1) + '°'; g('.r-g').textContent = r.gap.toFixed(1) + ' mm'; g('.th').textContent = Math.round(q * 100) + ' %';
+    if (pins) { g('.r-e').textContent = 'none, it has pins'; g('.r-e').style.color = ''; } else { const m = Math.max(...Object.values(r.e).map(Math.abs)); g('.r-e').textContent = m.toFixed(2) + ' %'; g('.r-e').style.color = band(m); }
+    for (const k in r.e) { const e = pins ? 0 : Math.abs(r.e[k]), el = g('[data-j="' + k + '"]'); el.style.width = Math.min(100, e / 1.2 * 100) + '%'; el.style.background = band(e); } }
+  const set = v => { q = Math.max(0, Math.min(1, v)); rng.value = q * 1000; draw(); }, stop = () => { play = false; pp.textContent = 'Play'; };
   if (!play) pp.textContent = 'Play';
-  $$('.seg button', root).forEach(b => b.addEventListener('click', () => {
-    mode = b.dataset.m; $$('.seg button', root).forEach(x => x.setAttribute('aria-pressed', x === b)); trail = []; t = 0;
-    if (mode === 'flex') th = Math.max(TH0 - ARC, Math.min(TH0 + ARC, wrap(th))); syncRange(); draw();
-  }));
-  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  function steer(e) { const p = pt(e); let q = Math.atan2(oy - p[1], p[0] - ox); if (mode === 'flex') q = Math.max(TH0 - ARC, Math.min(TH0 + ARC, q)); th = q; syncRange(); }
-  cv.addEventListener('pointerdown', e => { drag = true; cv.setPointerCapture(e.pointerId); steer(e); draw(); });
-  cv.addEventListener('pointermove', e => { hover = pt(e); if (drag) steer(e); if (!play || drag) draw(); });
-  cv.addEventListener('pointerup', () => { drag = false; });
-  cv.addEventListener('pointerleave', () => { hover = null; if (!play) draw(); });
-  fit(); draw();
-  return {el: root, step, fit};
+  rng.addEventListener('input', () => { stop(); q = rng.value / 1000; draw(); });
+  pp.addEventListener('click', () => { play = !play; if (play) t = Math.acos(1 - 2 * q) / 1.3; pp.textContent = play ? 'Pause' : 'Play'; });
+  $$('.seg button', root).forEach(b => b.addEventListener('click', () => { pins = b.dataset.m === 'rigid'; $$('.seg button', root).forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }));
+  let from = 0, q0 = 0; const off = e => { const r = cv.getBoundingClientRect(); return Math.abs(wide ? e.clientY - r.top - H / 2 : e.clientX - r.left - W / 2); };
+  cv.addEventListener('pointerdown', e => { drag = true; stop(); cv.setPointerCapture(e.pointerId); from = off(e); q0 = q; }); cv.addEventListener('pointermove', e => { if (drag) set(q0 + (from - off(e)) / (u * .55)); }); ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => drag = false));
+  fit(); return {el: root, fit, step() { if (play) { t += .016; const w = (1 - Math.cos(t * 1.3)) / 2; set(w * w * (3 - 2 * w)); } }};
 }
-$$('[data-linkage]').forEach(el => sims.push(Linkage(el)));
+$$('[data-linkage]').forEach(el => sims.push(Pliers(el)));
 
 /* ---------- CoreXY ---------- */
 function CoreXY(root) {
@@ -277,14 +167,7 @@ sims.push({el: $('#throw'), ...(function () { // the MeRa sample, stepped with t
 const poly = (c, a) => { c.beginPath(); a.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fill(); };
 const rod = (c, a, b, w) => { const t = Math.atan2(b[1] - a[1], b[0] - a[0]), n = [-Math.sin(t) * w, Math.cos(t) * w]; poly(c, [[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]]); };
 const SHADOW = [
-  (c, t, ink, hot) => { const k = .4, m = q => [(q[0] - 1.42) * k, .56 - q[1] * k], th = TH0 + ARC * Math.sin(t * 1.15);
-    c.strokeStyle = hot; c.lineWidth = .022; c.beginPath(); for (let i = 0; i <= 50; i++) { const P = m(solve(TH0 - ARC + 2 * ARC * i / 50).P); i ? c.lineTo(...P) : c.moveTo(...P); } c.stroke();
-    const s = solve(th), A = m(s.A), B = m(s.B), C = m(s.C), D = m(s.D), P = m(s.P); c.fillStyle = ink; c.strokeStyle = ink;
-    poly(c, [[A[0] - .13, .74], [D[0] + .13, .74], [D[0] + .13, .85], [A[0] - .13, .85]]); poly(c, [[A[0] - .1, .75], [A[0] + .1, .75], [A[0] + .04, .61], [A[0] - .04, .61]]); poly(c, [[D[0] - .1, .75], [D[0] + .1, .75], [D[0] + .04, .61], [D[0] - .04, .61]]);
-    const mid = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; c.lineWidth = .026;
-    [[A, B], [D, C]].forEach(([a, b]) => { rod(c, mid(a, b, .2), mid(a, b, .82), .05); c.beginPath(); c.moveTo(a[0], a[1] + .06); c.quadraticCurveTo(a[0], a[1], ...mid(a, b, .25)); c.stroke(); c.beginPath(); c.moveTo(...mid(a, b, .78)); c.lineTo(...b); c.stroke(); });
-    const b2 = mid(B, C, .09), c2 = mid(B, C, .91); poly(c, [b2, c2, P]); c.beginPath(); c.moveTo(...B); c.lineTo(...b2); c.moveTo(...c2); c.lineTo(...C); c.stroke();
-    c.fillStyle = hot; c.beginPath(); c.arc(P[0], P[1], .042, 0, 7); c.fill(); },
+  (c, t, ink, hot) => { const w = (1 - Math.cos(t * 1.25)) / 2; drawPliers(c, (x, y) => [x * .355, .165 - y * .355], .355, w * w * (3 - 2 * w), {part: ink, band: () => hot, bolt: hot, boltIn: '#ffefcc'}); },
   (c, t, ink, hot) => { const M = [[-.42, .3], [-.42, -.28], [-.22, .05], [-.02, -.28], [-.02, .3]], Rr = [[.12, .3], [.12, -.28], [.34, -.28], [.42, -.2], [.42, -.08], [.34, .0], [.12, .0], [.42, .3]];
     const seq = [...M.map((q, i) => [q, i > 0]), ...Rr.map((q, i) => [q, i > 0])]; let len = [], tot = 0; for (let i = 1; i < seq.length; i++) { const l = Math.hypot(seq[i][0][0] - seq[i - 1][0][0], seq[i][0][1] - seq[i - 1][0][1]); len.push(l); tot += l; }
     let s = (t * .55) % (tot + 1), head = seq[0][0]; c.strokeStyle = hot; c.lineWidth = .05; c.lineJoin = 'miter'; c.beginPath();

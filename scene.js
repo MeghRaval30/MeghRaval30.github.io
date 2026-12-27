@@ -16,7 +16,7 @@ function drawWell(c, W, H, o) {
   const s0 = f / z0, up = vy / s0, dn = (H - vy) / s0;               // world half-heights at the first portal
   const beam = o.beam || .3, sill = o.sill || .2;                    // share of the height used by lintel and plinth
   const yT = -up + (H / s0) * beam, yF = dn - (H / s0) * sill;       // underside of lintel, top of the first step
-  const zs = i => z0 + i * d - cam, S = z => f / z;
+  const zs = i => z0 + i * d - cam, S = z => f / Math.max(z, .15);
   const X = (x, z) => vx + (x - (o.mx || 0) * .22) * S(z), Y = (y, z) => vy + (y - (o.my || 0) * .12) * S(z);
   const quad = (a, col) => { c.beginPath(); a.forEach(([x, y, z], i) => i ? c.lineTo(X(x, z), Y(y, z)) : c.moveTo(X(x, z), Y(y, z))); c.closePath(); c.fillStyle = col; c.fill(); };
   const zE = zs(N) + .2;
